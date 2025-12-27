@@ -1,0 +1,43 @@
+﻿.main-container {
+    padding: 30px;
+}
+
+.card {
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 10px rgba(0,0,0,0.05);
+    background-color: #fff;
+}
+
+.card-header {
+    padding: 20px 20px 0;
+}
+
+.card-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 20px 10px;
+}
+
+.btn-add {
+    padding: 6px 14px;
+    font-size: 14px;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.badge-success {
+    background-color: #4CAF50;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+.badge-danger {
+    background-color: #f44336;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 12px;
+}

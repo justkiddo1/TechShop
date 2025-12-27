@@ -1,0 +1,29 @@
+﻿@model TechShop_Website.Models.ViewModels.ShopPageViewModel
+
+<div class="mega-menu dropdown-hover">
+    <div class="menu-colum">
+        <ul>
+            <li><span class="mega-menu-text">Thương hiệu</span></li>
+            @if (Model.Brands != null)
+            {
+                foreach (var brand in Model.Brands)
+                {
+                    <li class="brand-item" data-brand-id="@brand.Brand_Id">
+                        <a href="#">@brand.Name</a>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+
+    <div class="menu-colum category-menu-colum" style="display: none;">
+        <ul>
+            <li><span class="mega-menu-text">Danh mục</span></li>
+        </ul>
+        <ul id="category-list">
+            @* Danh sách danh mục sẽ được thêm vào đây bằng JavaScript *@
+        </ul>
+    </div>
+</div>
+
+

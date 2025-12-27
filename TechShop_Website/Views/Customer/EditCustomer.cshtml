@@ -1,0 +1,205 @@
+﻿@model TechShop_Website.Models.Entities.User
+@{
+    ViewBag.Title = "EditCustomer";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<div class="modal fade" id="editCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-edit me-2"></i>
+                    Chỉnh Sửa Thông Tin Khách Hàng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            @using (Html.BeginForm("Edit", "Customer", FormMethod.Post, new { id = "editCustomerForm", @class = "needs-validation" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.User_id)
+                @Html.HiddenFor(m => m.RoleId)
+                @Html.HiddenFor(m => m.CreatedDate)
+                @Html.HiddenFor(m => m.Password)
+
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="Name" class="form-label">
+                                <i class="fas fa-user me-1"></i>Họ và tên <span class="text-danger">*</span>
+                            </label>
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Nhập họ và tên", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "invalid-feedback" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="Email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>Email <span class="text-danger">*</span>
+                            </label>
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "example@email.com", type = "email", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "invalid-feedback" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="Mobile" class="form-label">
+                                <i class="fas fa-phone me-1"></i>Số điện thoại <span class="text-danger">*</span>
+                            </label>
+                            @Html.TextBoxFor(m => m.Mobile, new { @class = "form-control", placeholder = "0123456789", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Mobile, "", new { @class = "invalid-feedback" })
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="Address" class="form-label">
+                                <i class="fas fa-map-marker-alt me-1"></i>Địa chỉ
+                            </label>
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "Nhập địa chỉ đầy đủ", rows = "3" })
+                            @Html.ValidationMessageFor(m => m.Address, "", new { @class = "invalid-feedback" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="PostCode" class="form-label">
+                                <i class="fas fa-mail-bulk me-1"></i>Mã bưu điện
+                            </label>
+                            @Html.TextBoxFor(m => m.PostCode, new { @class = "form-control", placeholder = "700000" })
+                            @Html.ValidationMessageFor(m => m.PostCode, "", new { @class = "invalid-feedback" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="IsActive" class="form-label">
+                                <i class="fas fa-toggle-on me-1"></i>Trạng thái tài khoản
+                            </label>
+                            @Html.DropDownListFor(m => m.IsActive,
+                                new SelectList(new[]
+                                {
+                                    new { Value = true, Text = "Hoạt động" },
+                                    new { Value = false, Text = "Đã khóa" }
+                                }, "Value", "Text", Model.IsActive),
+                                new { @class = "form-select" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="IsEmailVerified" class="form-label">
+                                <i class="fas fa-check-circle me-1"></i>Xác thực email
+                            </label>
+                            @Html.DropDownListFor(m => m.IsEmailVerified,
+                                new SelectList(new[]
+                                {
+                                    new { Value = true, Text = "Đã xác thực" },
+                                    new { Value = false, Text = "Chưa xác thực" }
+                                }, "Value", "Text", Model.IsEmailVerified),
+                                new { @class = "form-select" })
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-calendar me-1"></i>Ngày tham gia
+                            </label>
+                            <input type="text" class="form-control" value="@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")" readonly>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning d-flex align-items-center" role="alert">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <div>
+                            <small>Lưu ý: Thay đổi email hoặc trạng thái tài khoản có thể ảnh hưởng đến khả năng đăng nhập của khách hàng.</small>
+                        </div>
+                    </div>
+
+                    @if (Model.Orders != null && Model.Orders.Any())
+                    {
+                        <div class="alert alert-info d-flex align-items-center" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <div>
+                                <small>Khách hàng này đã có <strong>@Model.Orders.Count()</strong> đơn hàng. Không thể xóa tài khoản này.</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Hủy
+                    </button>
+                    <button type="button" class="btn btn-modern" style="background: #dc3545; color: white;" onclick="resetPassword(@Model.User_id)">
+                        <i class="fas fa-key me-1"></i>Đặt lại mật khẩu
+                    </button>
+                    <button type="submit" class="btn btn-modern btn-primary-modern">
+                        <i class="fas fa-save me-1"></i>Cập nhật
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    $('#editCustomerForm').on('submit', function(e) {
+        e.preventDefault();
+
+        let isValid = true;
+        const form = $(this);
+
+        form.find('.is-invalid').removeClass('is-invalid');
+        form.find('.invalid-feedback').hide();
+
+        const name = form.find('#Name').val().trim();
+        if (name.length < 2) {
+            form.find('#Name').addClass('is-invalid');
+            form.find('#Name').next('.invalid-feedback').text('Tên phải có ít nhất 2 ký tự').show();
+            isValid = false;
+        }
+
+        const email = form.find('#Email').val().trim();
+        const emailRegex = /^[^\\s@@]+@@[^\\s@@]+\\.[^\\s@@]+$/;
+        if (!emailRegex.test(email)) {
+            form.find('#Email').addClass('is-invalid');
+            form.find('#Email').next('.invalid-feedback').text('Email không hợp lệ').show();
+            isValid = false;
+        }
+
+        const mobile = form.find('#Mobile').val().trim();
+        const phoneRegex = /^[0-9]{10,11}$/;
+        if (!phoneRegex.test(mobile)) {
+            form.find('#Mobile').addClass('is-invalid');
+            form.find('#Mobile').next('.invalid-feedback').text('Số điện thoại phải có 10-11 chữ số').show();
+            isValid = false;
+        }
+
+        if (isValid) {
+            const originalHtml = form.find('button[type="submit"]').html();
+            form.find('button[type="submit"]').html('<i class="fas fa-spinner fa-spin me-1"></i>Đang cập nhật...').prop('disabled', true);
+
+            $.post('@Url.Action("Edit", "Customer")', form.serialize())
+                .done(function(response) {
+                    if (response.success) {
+                        $('#editCustomerModal').modal('hide');
+                        showNotification(response.message, 'success');
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showNotification(response.message, 'error');
+                    }
+                })
+                .fail(function() {
+                    showNotification('Có lỗi xảy ra khi cập nhật thông tin!', 'error');
+                })
+                .always(function() {
+                    form.find('button[type="submit"]').html(originalHtml).prop('disabled', false);
+                });
+        }
+    });
+
+    function resetPassword(userId) {
+        if (confirm('Bạn có chắc chắn muốn đặt lại mật khẩu cho khách hàng này? Mật khẩu mới sẽ được gửi qua email.')) {
+            $.post('@Url.Action("ResetPassword", "Customer")/' + userId)
+                .done(function(response) {
+                    if (response.success) {
+                        showNotification('Đã gửi mật khẩu mới qua email!', 'success');
+                    } else {
+                        showNotification(response.message, 'error');
+                    }
+                })
+                .fail(function() {
+                    showNotification('Có lỗi xảy ra khi đặt lại mật khẩu!', 'error');
+                });
+        }
+    }
+</script>

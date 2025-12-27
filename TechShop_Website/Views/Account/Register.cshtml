@@ -1,0 +1,103 @@
+﻿@model TechShop_Website.Models.ViewModels.UserRegisterViewModel
+@{
+    ViewBag.Title = "Registration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet" />
+
+<div class="login-register-area mt-no-text">
+    <div class="container container-default-2 custom-area">
+        <div class="row">
+            <div class="col-lg-6 offset-lg-3 col-md-8 offset-md-2 col-custom">
+                <div class="login-register-wrapper">
+                    <div class="section-content text-center mb-5">
+                        <h2 class="title-4 mb-2">Create Account</h2>
+                        <p class="desc-content">Please register using your details below.</p>
+                    </div>
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success text-center">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { enctype = "multipart/form-data" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="single-input-item mb-3">
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Full Name" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", placeholder = "Username" })
+                            @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Email" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            @Html.TextBoxFor(m => m.Mobile, new { @class = "form-control", placeholder = "Mobile Number" })
+                            @Html.ValidationMessageFor(m => m.Mobile, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3 position-relative">
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Password", id = "passwordInput" })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                            <i class="fa fa-eye position-absolute" style="right:10px; top:10px; cursor:pointer" onclick="togglePassword('passwordInput',this)"></i>
+                        </div>
+
+                        <div class="single-input-item mb-3 position-relative">
+                            @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Confirm Password", id = "confirmPassword" })
+                            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+                            <i class="fa fa-eye position-absolute" style="right:10px; top:10px; cursor:pointer" onclick="togglePassword('confirmPassword',this)"></i>
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "Address", rows = 2 })
+                            @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            @Html.TextBoxFor(m => m.PostCode, new { @class = "form-control", placeholder = "Post Code" })
+                            @Html.ValidationMessageFor(m => m.PostCode, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            @Html.LabelFor(m => m.ImageFile, "Profile Image")
+                            @Html.TextBoxFor(m => m.ImageFile, new { type = "file", @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.ImageFile, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            <button type="submit" class="btn flosun-button secondary-btn theme-color rounded-0">Register</button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword(inputId, icon) {
+            var input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
+}

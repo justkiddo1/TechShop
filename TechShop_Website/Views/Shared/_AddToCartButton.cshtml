@@ -1,0 +1,22 @@
+﻿@model TechShop_Website.Models.Entities.Product
+
+<div class="add-to-cart-wrapper">
+    <div class="quantity-input-wrapper mb-2">
+        <label for="quantity_@Model.ProductId" class="quantity-label">Số lượng:</label>
+        <input type="number"
+               id="quantity_@Model.ProductId"
+               class="quantity-input form-control"
+               value="1"
+               min="1"
+               max="99"
+               style="width: 80px; display: inline-block;">
+    </div>
+
+    <button type="button"
+            class="btn btn-primary add-to-cart-btn"
+            data-product-id="@Model.ProductId"
+            data-product-name="@Model.ProductName"
+            style="width: 100%; padding: 10px; font-size: 14px;">
+        <i class="fa fa-shopping-cart"></i> Thêm vào giỏ hàng
+    </button>
+</div>

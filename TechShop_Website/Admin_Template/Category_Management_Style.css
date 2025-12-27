@@ -1,0 +1,94 @@
+﻿/* CHỈNH LẠI VỊ TRÍ ĐỂ KHÔNG BỊ CHE BỞI SIDEBAR VÀ NAVBAR */
+.category-management-container {
+    margin-left: 250px; /* Chiều rộng của sidebar */
+    padding: 80px 30px 30px 30px; /* Thêm padding top cho navbar */
+    min-height: 100vh;
+    box-sizing: border-box;
+    transition: margin-left 0.3s ease;
+    width: calc(100% - 250px); /* Tính toán chiều rộng còn lại */
+}
+
+/* Đảm bảo nội dung chính căn giữa */
+.card-body {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* Header cố định dưới navbar */
+.header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    padding: 20px 24px;
+    color: white;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+/* Form và table căn giữa */
+.modern-card,
+#categoryListContainer {
+    max-width: 100%;
+    margin: 0 auto 24px auto;
+}
+
+/* Responsive design */
+@media (max-width: 991.98px) {
+    .category-management-container {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 70px 15px 15px 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .category-management-container {
+        padding: 60px 10px 10px 10px;
+    }
+
+    .header {
+        margin: -10px -10px 20px -10px;
+        border-radius: 0;
+    }
+
+        .header h1 {
+            font-size: 1.4rem;
+        }
+}
+
+/* Đảm bảo table responsive */
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Căn giữa nội dung trong table */
+.table th,
+.table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Button styles */
+.button-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Pagination căn giữa */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+}
+
+/* Alert messages */
+.alert {
+    text-align: center;
+    margin: 0 auto 20px auto;
+    max-width: 600px;
+}

@@ -1,0 +1,65 @@
+﻿/* Đảm bảo bảng danh sách căn giữa */
+.category-list-wrapper {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin: 0 auto 1.5rem auto;
+    max-width: 100%;
+}
+
+/* Căn giữa nội dung bảng */
+.table {
+    width: 100%;
+    margin: 0 auto;
+}
+
+    .table th {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 8px;
+    }
+
+    .table td {
+        text-align: center;
+        vertical-align: middle;
+        padding: 10px 8px;
+    }
+
+/* Pagination căn giữa */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px 20px;
+    background: #f8f9fa;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.pagination {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+}
+
+/* Responsive cho mobile */
+@media (max-width: 768px) {
+    .category-list-wrapper {
+        border-radius: 10px;
+        margin: 0 auto 1rem auto;
+    }
+
+    .table th,
+    .table td {
+        padding: 8px 4px;
+        font-size: 0.8rem;
+    }
+
+    .pagination-container {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+    }
+}

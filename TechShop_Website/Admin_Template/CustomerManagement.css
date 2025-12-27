@@ -1,0 +1,551 @@
+﻿/* CustomerManagement.css - Fixed Version */
+
+/* Fix for navbar overlap */
+.page-wrapper {
+    margin-top: 80px; /* Adjust based on your navbar height */
+    padding: 20px;
+    min-height: calc(100vh - 100px);
+}
+
+/* Stats Cards */
+.stats-container {
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    padding: 25px;
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+    }
+
+    .stat-card.primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .stat-card.success {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    }
+
+    .stat-card.warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .stat-card.info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .stat-card .icon {
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        opacity: 0.9;
+    }
+
+    .stat-card .number {
+        display: block;
+        font-size: 2.2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .stat-card .label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+/* Main Card */
+.main-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+/* Card Header */
+.card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 25px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+    .card-title i {
+        margin-right: 10px;
+        color: #ffd700;
+    }
+
+/* Action Buttons */
+.card-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn-modern {
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        text-decoration: none;
+    }
+
+.btn-primary-modern {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-success-modern {
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    color: white;
+}
+
+/* Filters Section */
+.filters-section {
+    padding: 25px 30px;
+    background: #f8f9ff;
+    border-bottom: 1px solid #e3e8f0;
+}
+
+.filter-form {
+    margin: 0;
+}
+
+.filter-group {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto auto;
+    gap: 20px;
+    align-items: end;
+}
+
+.form-group {
+    margin: 0;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #4a5568;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-control, .form-select {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+/* Table Container */
+.table-container {
+    padding: 0;
+    overflow-x: auto;
+}
+
+.table {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+    .table thead th {
+        background: #f8f9ff;
+        border: none;
+        padding: 20px 15px;
+        font-weight: 600;
+        color: #4a5568;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 20px 15px;
+        vertical-align: middle;
+        border-color: #f1f5f9;
+    }
+
+    .table tbody tr:hover {
+        background: #f8f9ff;
+    }
+
+/* Customer Info */
+.customer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.customer-avatar {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e2e8f0;
+}
+
+.customer-name {
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0 0 4px 0;
+    font-size: 0.95rem;
+}
+
+.customer-email {
+    color: #718096;
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* Badges */
+.badge-modern {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border: none;
+}
+
+.badge-success {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+}
+
+.badge-danger {
+    background: linear-gradient(135deg, #f56565, #e53e3e);
+    color: white;
+}
+
+.badge-warning {
+    background: linear-gradient(135deg, #ed8936, #dd6b20);
+    color: white;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.btn-action {
+    width: 35px;
+    height: 35px;
+    border: none;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+.btn-view {
+    background: linear-gradient(135deg, #4299e1, #3182ce);
+    color: white;
+}
+
+.btn-edit {
+    background: linear-gradient(135deg, #48bb78, #38a169);
+    color: white;
+}
+
+.btn-delete {
+    background: linear-gradient(135deg, #f56565, #e53e3e);
+    color: white;
+}
+
+/* DataTables Styling */
+.dataTables_wrapper {
+    padding: 20px 30px;
+}
+
+.dataTables_info {
+    color: #718096;
+    font-size: 0.9rem;
+}
+
+.dataTables_paginate .paginate_button {
+    padding: 8px 12px !important;
+    margin: 0 2px !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: #f7fafc !important;
+    color: #4a5568 !important;
+    transition: all 0.3s ease !important;
+}
+
+    .dataTables_paginate .paginate_button:hover {
+        background: #667eea !important;
+        color: white !important;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3) !important;
+    }
+
+    .dataTables_paginate .paginate_button.current {
+        background: linear-gradient(135deg, #667eea, #764ba2) !important;
+        color: white !important;
+        font-weight: 600 !important;
+    }
+
+    .dataTables_paginate .paginate_button.disabled {
+        opacity: 0.5 !important;
+        cursor: not-allowed !important;
+    }
+
+/* Alert Styling */
+.alert-modern {
+    border: none;
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #68d391, #48bb78);
+    color: white;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #fc8181, #f56565);
+    color: white;
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #63b3ed, #4299e1);
+    color: white;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-wrapper {
+        margin-top: 60px;
+        padding: 15px;
+    }
+
+    .filter-group {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .card-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+
+    .card-actions {
+        justify-content: center;
+    }
+
+    .action-buttons {
+        flex-wrap: wrap;
+    }
+}
+
+/* Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate__fadeInUp {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.animate__delay-1s {
+    animation-delay: 0.3s;
+}
+
+.stats-container .stat-card {
+    height: 140px !important; /* Đồng nhất chiều cao */
+    min-height: 140px !important;
+    display: flex !important;
+    flex-direction: col [.stats-container .stat-card {
+    height: 140px !important; /* Đồng nhất chiều cao */
+    min-height: 140px !important;
+    display: flex !important;
+    flex-direction: col
+}] xumn !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+/* Đảm bảo tất cả các cột stat có cùng flex */
+.stats-container .col-xl-3,
+.stats-container .col-md-6 {
+    flex: 1 !important;
+    min-width: 0 !important;
+}
+
+/* 2. Tối ưu hóa bảng để tránh tràn */
+.table-container {
+    overflow-x: auto;
+    max-width: 100%;
+}
+
+/* Giảm font size và padding của bảng */
+.table {
+    font-size: 0.8rem !important;
+    margin-bottom: 0 !important;
+    min-width: 1200px; /* Đảm bảo bảng có độ rộng tối thiểu */
+}
+
+    .table thead th,
+    .table tbody td {
+        padding: 12px 8px !important; /* Giảm padding từ 20px xuống 8px */
+        white-space: nowrap;
+        font-size: 0.8rem !important;
+    }
+
+    /* Tối ưu độ rộng từng cột */
+    .table th:nth-child(1),
+    .table td:nth-child(1) { /* STT */
+        width: 40px;
+        max-width: 40px;
+        text-align: center;
+    }
+
+    .table th:nth-child(2),
+    .table td:nth-child(2) { /* Khách hàng */
+        width: 200px;
+        max-width: 200px;
+    }
+
+    .table th:nth-child(3),
+    .table td:nth-child(3) { /* Số điện thoại */
+        width: 100px;
+        max-width: 100px;
+    }
+
+    .table th:nth-child(4),
+    .table td:nth-child(4) { /* Địa chỉ */
+        width: 120px;
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .table th:nth-child(5),
+    .table td:nth-child(5) { /* Ngày tham gia */
+        width: 80px;
+        max-width: 80px;
+        text-align: center;
+    }
+
+    .table th:nth-child(6),
+    .table td:nth-child(6) { /* Số đơn hàng */
+        width: 70px;
+        max-width: 70px;
+        text-align: center;
+    }
+
+    .table th:nth-child(7),
+    .table td:nth-child(7) { /* Tổng chi tiêu */
+        width: 100px;
+        max-width: 100px;
+        text-align: right;
+    }
+
+    .table th:nth-child(8),
+    .table td:nth-child(8) { /* Trạng thái */
+        width: 90px;
+        max-width: 90px;
+        text-align: center;
+    }
+
+    .table th:nth-child(9),
+    .table td:nth-child(9) { /* Thao tác */
+        width: 120px;
+        max-width: 120px;
+        text-align: center;
+    }
+
+/* Tối ưu customer info */
+.customer-info {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* Giảm gap từ 12px xuống 8px */
+}
+
+.customer-avatar {
+    width: 35px !important; /* Giảm từ 45px xuống 35px */
+    height: 35px !important;
+    flex-shrink: 0;
+}
+
+.customer-name {
+    font-size: 0.8rem !important; /* Giảm font size */
+    margin-bottom: 2px !important;
+    line-height: 1.2;
+}
+
+.customer-email {
+    font-size: 0.7rem !important; /* Giảm font size */
+    margin: 0 !important;
+    line-height: 1;
+}
+
+/* Tối ưu action buttons */
+.action-buttons {
+    display: flex;
+    gap: 4px !important; /* Giảm gap từ 8px xuống 4px */
+    justify-content: center;
+}
+
+.btn-action {
+    width: 28px !important; /* Giảm từ 35px xuống 28px */
+    height: 28px !important;
+    font-size: 0.75rem !important;
+}
+
+/* Tối ưu badges */
+.badge-modern {
+    padding: 4px 8px !important; /* Giảm padding */
+    font-size: 0.7rem !important; /* Giảm font size */
+}

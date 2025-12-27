@@ -1,0 +1,513 @@
+﻿@model IEnumerable<TechShop_Website.Models.Entities.Warehouse>
+@{
+    ViewBag.Title = "Lịch sử Tồn kho - " + ViewBag.Product.ProductName;
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/StockHistory.css" rel="stylesheet"/>
+
+<div class="container mt-4 main-content">
+    <div class="stock-history-page">
+        <div class="page-header">
+            <div class="header-content">
+                <div class="breadcrumb-nav">
+                    @Html.ActionLink("Warehouse", "Index", "Warehouse", null, new { @class = "breadcrumb-link" })
+                    <i class="fas fa-chevron-right"></i>
+                    <span class="breadcrumb-current">Lịch sử tồn kho</span>
+                </div>
+                <h1 class="page-title">
+                    <i class="fas fa-history"></i>
+                    Lịch sử Tồn kho
+                </h1>
+                <div class="product-info">
+                    <div class="product-details">
+                        <h2 class="product-name">@ViewBag.Product.ProductName</h2>
+                        <p class="product-id">Mã sản phẩm: #@ViewBag.Product.ProductId</p>
+                    </div>
+                    <div class="current-stock">
+                        <div class="stock-label">Tồn kho hiện tại</div>
+                        <div class="stock-value">@ViewBag.CurrentStock</div>
+                        <div class="stock-unit">sản phẩm</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="quickAdjust(@ViewBag.Product.ProductId)">
+                    <i class="fas fa-edit"></i>
+                    Điều chỉnh nhanh
+                </button>
+                @Html.ActionLink("Quay lại", "Index", "Warehouse", null, new { @class = "btn btn-secondary" })
+            </div>
+        </div>
+
+        <div class="stats-section">
+            @if (Model.Any())
+            {
+                <div class="stat-card stat-in">
+                    <div class="stat-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">@Model.Where(w => w.Quantity > 0).Sum(w => w.Quantity)</div>
+                        <div class="stat-label">Tổng nhập kho</div>
+                        <div class="stat-count">@Model.Count(w => w.Quantity > 0) giao dịch</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-out">
+                    <div class="stat-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">@Math.Abs(Model.Where(w => w.Quantity < 0).Sum(w => w.Quantity ?? 0))</div>
+                        <div class="stat-label">Tổng xuất kho</div>
+                        <div class="stat-count">@Model.Count(w => w.Quantity < 0) giao dịch</div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-total">
+                    <div class="stat-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">@Model.Count()</div>
+                        <div class="stat-label">Tổng giao dịch</div>
+                        <div class="stat-count">Trong @((DateTime.Now - Model.Min(w => w.CreatedDate)).Days) ngày</div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">0</div>
+                        <div class="stat-label">Chưa có hoạt động</div>
+                        <div class="stat-count">Sản phẩm chưa có giao dịch nào</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="filters-section">
+            <div class="filter-card">
+                <div class="filter-group">
+                    <label class="filter-label">Khoảng thời gian</label>
+                    <select id="dateFilter" class="form-select">
+                        <option value="all">Tất cả</option>
+                        <option value="today">Hôm nay</option>
+                        <option value="week">7 ngày qua</option>
+                        <option value="month">30 ngày qua</option>
+                        <option value="custom">Tùy chọn</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Loại giao dịch</label>
+                    <select id="typeFilter" class="form-select">
+                        <option value="all">Tất cả</option>
+                        <option value="in">Nhập kho</option>
+                        <option value="out">Xuất kho</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Người thực hiện</label>
+                    <select id="userFilter" class="form-select">
+                        <option value="all">Tất cả</option>
+                        @foreach (var user in Model.Select(w => w.User).Distinct())
+                        {
+                            <option value="@user.User_id">@user.Name</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-actions">
+                    <button class="btn btn-outline-primary" onclick="applyFilters()">
+                        <i class="fas fa-filter"></i>
+                        Lọc
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="resetFilters()">
+                        <i class="fas fa-undo"></i>
+                        Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="timeline-section">
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="fas fa-clock"></i>
+                    Lịch sử Chi tiết
+                </h3>
+                <div class="export-actions">
+                    <button class="btn btn-outline-success btn-sm" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel"></i>
+                        Excel
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="printHistory()">
+                        <i class="fas fa-print"></i>
+                        In
+                    </button>
+                </div>
+            </div>
+
+            <div class="timeline" id="historyTimeline">
+                @foreach (var group in Model.GroupBy(w => w.UpdateDate.Date).OrderByDescending(g => g.Key))
+                {
+                    <div class="timeline-day" data-date="@group.Key.ToString("yyyy-MM-dd")">
+                        <div class="day-header">
+                            <div class="day-date">
+                                <div class="day-name">@group.Key.ToString("dddd", new System.Globalization.CultureInfo("vi-VN"))</div>
+                                <div class="day-number">@group.Key.ToString("dd/MM/yyyy")</div>
+                            </div>
+                            <div class="day-summary">
+                                @{
+                                    var dayIn = group.Where(w => w.Quantity > 0).Sum(w => w.Quantity ?? 0);
+                                    var dayOut = Math.Abs(group.Where(w => w.Quantity < 0).Sum(w => w.Quantity ?? 0));
+                                }
+                                <span class="summary-item summary-in">+@dayIn</span>
+                                <span class="summary-item summary-out">-@dayOut</span>
+                            </div>
+                        </div>
+
+                        <div class="day-activities">
+                            @foreach (var warehouse in group.OrderByDescending(w => w.UpdateDate))
+                            {
+                                <div class="timeline-item @(warehouse.Quantity > 0 ? "item-in" : "item-out")"
+                                     data-type="@(warehouse.Quantity > 0 ? "in" : "out")"
+                                     data-user="@warehouse.UserId"
+                                     data-date="@warehouse.UpdateDate.ToString("yyyy-MM-dd")">
+
+                                    <div class="timeline-marker">
+                                        <div class="marker-icon">
+                                            <i class="fas @(warehouse.Quantity > 0 ? "fa-plus" : "fa-minus")"></i>
+                                        </div>
+                                    </div>
+
+                                    <div class="timeline-content">
+                                        <div class="activity-header">
+                                            <div class="activity-type">
+                                                <span class="type-badge @(warehouse.Quantity > 0 ? "badge-success" : "badge-danger")">
+                                                    @(warehouse.Quantity > 0 ? "Nhập kho" : "Xuất kho")
+                                                </span>
+                                                <span class="quantity-change">
+                                                    @(warehouse.Quantity > 0 ? "+" : "")@warehouse.Quantity sản phẩm
+                                                </span>
+                                            </div>
+                                            <div class="activity-time">
+                                                @warehouse.UpdateDate.ToString("HH:mm")
+                                            </div>
+                                        </div>
+
+                                        <div class="activity-details">
+                                            <div class="detail-row">
+                                                <i class="fas fa-user"></i>
+                                                <span>Người thực hiện: <strong>@warehouse.User.Name</strong></span>
+                                            </div>
+
+                                            @if (!string.IsNullOrEmpty(warehouse.Location))
+                                            {
+                                                <div class="detail-row">
+                                                    <i class="fas fa-map-marker-alt"></i>
+                                                    <span>Vị trí: <strong>@warehouse.Location</strong></span>
+                                                </div>
+                                            }
+
+                                            @if (!string.IsNullOrEmpty(warehouse.Notes))
+                                            {
+                                                <div class="detail-row">
+                                                    <i class="fas fa-sticky-note"></i>
+                                                    <span>Ghi chú: <em>@warehouse.Notes</em></span>
+                                                </div>
+                                            }
+
+                                            <div class="detail-row">
+                                                <i class="fas fa-user-edit"></i>
+                                                <span>Cập nhật bởi: <strong>@warehouse.UpdateBy</strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (!Model.Any())
+                {
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+                        <div class="empty-title">Chưa có lịch sử</div>
+                        <div class="empty-description">Sản phẩm này chưa có hoạt động nào trong kho</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="quickAdjustModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Điều chỉnh nhanh - @ViewBag.Product.ProductName</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickAdjustForm">
+                    <input type="hidden" id="productId" value="@ViewBag.Product.ProductId" />
+
+                    <div class="current-stock-info">
+                        <div class="info-label">Tồn kho hiện tại</div>
+                        <div class="info-value">@ViewBag.CurrentStock sản phẩm</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Loại điều chỉnh</label>
+                        <div class="adjustment-types">
+                            <label class="type-option">
+                                <input type="radio" name="adjustmentType" value="in" checked>
+                                <div class="type-content type-in">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Nhập kho</span>
+                                </div>
+                            </label>
+                            <label class="type-option">
+                                <input type="radio" name="adjustmentType" value="out">
+                                <div class="type-content type-out">
+                                    <i class="fas fa-minus"></i>
+                                    <span>Xuất kho</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quickQuantity" class="form-label">Số lượng</label>
+                        <input type="number" class="form-control" id="quickQuantity" min="1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quickLocation" class="form-label">Vị trí</label>
+                        <input type="text" class="form-control" id="quickLocation" value="Kho chính">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="quickNotes" class="form-label">Ghi chú</label>
+                        <textarea class="form-control" id="quickNotes" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitQuickAdjust()">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Initialize tooltips
+        initializeTooltips();
+    });
+
+    function applyFilters() {
+        const dateFilter = $('#dateFilter').val();
+        const typeFilter = $('#typeFilter').val();
+        const userFilter = $('#userFilter').val();
+
+        $('.timeline-item').each(function() {
+            const item = $(this);
+            let show = true;
+
+            // Date filter
+            if (dateFilter !== 'all') {
+                const itemDate = new Date(item.data('date'));
+                const today = new Date();
+
+                switch(dateFilter) {
+                    case 'today':
+                        show = show && itemDate.toDateString() === today.toDateString();
+                        break;
+                    case 'week':
+                        const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+                        show = show && itemDate >= weekAgo;
+                        break;
+                    case 'month':
+                        const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+                        show = show && itemDate >= monthAgo;
+                        break;
+                }
+            }
+
+            // Type filter
+            if (typeFilter !== 'all') {
+                show = show && item.data('type') === typeFilter;
+            }
+
+            // User filter
+            if (userFilter !== 'all') {
+                show = show && item.data('user') == userFilter;
+            }
+
+            item.toggle(show);
+        });
+
+        // Hide empty days
+        $('.timeline-day').each(function() {
+            const visibleItems = $(this).find('.timeline-item:visible').length;
+            $(this).toggle(visibleItems > 0);
+        });
+    }
+
+    function resetFilters() {
+        $('#dateFilter, #typeFilter, #userFilter').val('all');
+        $('.timeline-item, .timeline-day').show();
+    }
+
+    function quickAdjust(productId) {
+        $('#quickAdjustModal').modal('show');
+    }
+
+    function submitQuickAdjust() {
+        const formData = {
+            ProductId: $('#productId').val(),
+            UserId: 1, // Get from session
+            Quantity: parseInt($('#quickQuantity').val()),
+            AdjustmentType: $('input[name="adjustmentType"]:checked').val(),
+            Location: $('#quickLocation').val(),
+            Notes: $('#quickNotes').val()
+        };
+
+        if (!formData.Quantity || formData.Quantity <= 0) {
+            alert('Vui lòng nhập số lượng hợp lệ');
+            return;
+        }
+
+        $.post('@Url.Action("StockAdjustment", "Warehouse")', formData)
+            .done(function() {
+                $('#quickAdjustModal').modal('hide');
+                location.reload();
+            })
+            .fail(function() {
+                alert('Có lỗi xảy ra, vui lòng thử lại');
+            });
+    }
+
+    function exportToExcel() {
+        // Implement Excel export functionality
+        window.location.href = '@Url.Action("ExportStockHistory", "Warehouse", new { productId = ViewBag.Product.ProductId })';
+    }
+
+    function printHistory() {
+        window.print();
+    }
+
+    function initializeTooltips() {
+        // Initialize Bootstrap tooltips if available
+        if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+    }
+
+    // Print styles
+    const printStyles = `
+<style media="print">
+@@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .timeline-section, .timeline-section * {
+        visibility: visible;
+    }
+
+    .timeline-section {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+    }
+
+    .export-actions {
+        display: none;
+    }
+
+    .timeline-item {
+        page-break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+    }
+
+    .timeline-marker {
+        display: none;
+    }
+
+    .day-activities {
+        padding-left: 0;
+    }
+
+    .day-activities::before {
+        display: none;
+    }
+}
+</style>
+`;
+
+    $('head').append(printStyles);
+
+function handleLayout() {
+    const sidebar = document.querySelector('.sidebar');
+    const content = document.querySelector('.stock-history-page');
+
+    if (window.innerWidth <= 992) {
+        // Mobile view
+        if (content) {
+            content.style.marginLeft = '0';
+            content.style.width = '100%';
+        }
+    } else {
+        // Desktop view - điều chỉnh theo sidebar
+        if (sidebar && content) {
+            const sidebarWidth = sidebar.offsetWidth;
+            content.style.marginLeft = sidebarWidth + 'px';
+            content.style.width = `calc(100% - ${sidebarWidth}px)`;
+        }
+    }
+}
+
+// Gọi hàm khi trang tải và khi resize
+document.addEventListener('DOMContentLoaded', function () {
+    handleLayout();
+    window.addEventListener('resize', handleLayout);
+});
+
+// Nếu sidebar có thể thay đổi kích thước, thêm observer
+const observer = new MutationObserver(function (mutations) {
+    mutations.forEach(function (mutation) {
+        if (mutation.attributeName === 'class' || mutation.attributeName === 'style') {
+            handleLayout();
+        }
+    });
+});
+
+// Quan sát thay đổi trên sidebar nếu tồn tại
+const sidebar = document.querySelector('.sidebar');
+if (sidebar) {
+    observer.observe(sidebar, {
+        attributes: true,
+        attributeFilter: ['class', 'style']
+    });
+}
+
+</script>

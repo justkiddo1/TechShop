@@ -1,0 +1,193 @@
+﻿/* Brand List Specific Styles */
+.brand-list-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.brand-list-header {
+    background: linear-gradient(135deg, #17a2b8, #138496) !important;
+    border: none;
+    padding: 16px 24px;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+    .table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #495057;
+        border-bottom: 2px solid #dee2e6;
+        padding: 16px;
+    }
+
+    .table td {
+        padding: 16px;
+        vertical-align: middle;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .table tbody tr:hover {
+        background-color: #f8f9fa;
+        transition: background-color 0.2s;
+    }
+
+.brand-description {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.country-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.country-taiwan {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.country-usa {
+    background: #fff3e0;
+    color: #ef6c00;
+}
+
+.country-korea {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.country-china {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.website-link {
+    color: #007bff;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+    .website-link:hover {
+        text-decoration: underline;
+    }
+
+.action-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+
+/* Pagination Styles */
+.pagination-wrapper {
+    padding: 20px 24px;
+    border-top: 1px solid #e9ecef;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pagination-info {
+    color: #6c757d;
+    font-size: 14px;
+    margin: 0;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.page-item {
+    display: inline-block;
+}
+
+.page-link {
+    display: block;
+    padding: 8px 12px;
+    color: #6c757d;
+    text-decoration: none;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: white;
+    transition: all 0.2s;
+    font-size: 14px;
+}
+
+    .page-link:hover:not(.disabled) {
+        background: #e9ecef;
+        color: #495057;
+        text-decoration: none;
+    }
+
+.page-item.active .page-link {
+    background: #007bff;
+    border-color: #007bff;
+    color: white;
+}
+
+.page-item.disabled .page-link {
+    color: #adb5bd;
+    background: #f8f9fa;
+    border-color: #dee2e6;
+    cursor: not-allowed;
+}
+
+.items-per-page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 20px;
+}
+
+    .items-per-page select {
+        padding: 4px 8px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+@media (max-width: 768px) {
+    .pagination-wrapper {
+        flex-direction: column;
+        gap: 15px;
+        align-items: stretch;
+    }
+
+    .pagination-controls {
+        justify-content: center;
+    }
+
+    .items-per-page {
+        justify-content: center;
+        margin-left: 0;
+    }
+
+    .brand-description {
+        max-width: 150px;
+    }
+
+    .table-responsive {
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,129 @@
+﻿@model TechShop_Website.Models.ViewModels.UserRegisterViewModel
+@{
+    ViewBag.Title = "Create New User";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+    var currentUser = Session["LoggedInUser"] as TechShop_Website.Models.Entities.User;
+}
+
+<div class="main-content-wrapper" style="padding-left: 250px; padding-right: 30px; padding-top: 30px;">
+    <div class="card shadow">
+        <div class="card-body">
+            <h4 class="card-title mb-4 text-center">Thêm mới người quản lý hệ thống</h4>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success text-center">@TempData["SuccessMessage"]</div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger text-center">@TempData["ErrorMessage"]</div>
+            }
+
+            @using (Html.BeginForm("CreateUser", "Admin", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger text-center mb-3" })
+
+                <div class="row">
+                    <!-- Cột bên trái -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Name)
+                            @Html.TextBoxFor(m => m.Name, new { @class = "form-control", placeholder = "Tên đầy đủ" })
+                            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.UserName)
+                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", placeholder = "Tên đăng nhập" })
+                            @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Email)
+                            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", placeholder = "Địa chỉ Email" })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Mobile)
+                            @Html.TextBoxFor(m => m.Mobile, new { @class = "form-control", placeholder = "Số điện thoại" })
+                            @Html.ValidationMessageFor(m => m.Mobile, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group position-relative">
+                            @Html.LabelFor(m => m.Password)
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Mật khẩu", id = "passwordInput" })
+                            <i class="fa fa-eye position-absolute" style="right:10px; top:38px; cursor:pointer" onclick="togglePassword('passwordInput',this)"></i>
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group position-relative">
+                            @Html.LabelFor(m => m.ConfirmPassword)
+                            @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Xác nhận mật khẩu", id = "confirmPassword" })
+                            <i class="fa fa-eye position-absolute" style="right:10px; top:38px; cursor:pointer" onclick="togglePassword('confirmPassword',this)"></i>
+                            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+
+                    <!-- Cột bên phải -->
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Address)
+                            @Html.TextAreaFor(m => m.Address, new { @class = "form-control", placeholder = "Địa chỉ", rows = 2 })
+                            @Html.ValidationMessageFor(m => m.Address, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.PostCode)
+                            @Html.TextBoxFor(m => m.PostCode, new { @class = "form-control", placeholder = "Mã bưu điện" })
+                            @Html.ValidationMessageFor(m => m.PostCode, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ImageFile, "Hình đại diện")
+                            @Html.TextBoxFor(m => m.ImageFile, new { type = "file", @class = "form-control" })
+                            @Html.ValidationMessageFor(m => m.ImageFile, "", new { @class = "text-danger" })
+                        </div>
+
+                        @if (currentUser != null && currentUser.RoleId == TechShop_Website.Models.Entities.UserRole.Admin)
+                        {
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.RoleId)
+                                @Html.DropDownListFor(m => m.RoleId, ViewBag.RoleId as SelectList, "Chọn vai trò", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.RoleId, "", new { @class = "text-danger" })
+                            </div>
+                        }
+                        else
+                        {
+                            @Html.HiddenFor(m => m.RoleId) <!-- luôn bind nhưng set ở Controller -->
+                        }
+
+                        <div class="form-group text-right mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i> Thêm mới
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function togglePassword(inputId, icon) {
+            var input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+    </script>
+}

@@ -1,0 +1,207 @@
+﻿@model IEnumerable<TechShop_Website.Models.Entities.Product>
+
+@{
+    ViewData["Title"] = "ShopPage";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="shop-main-area">
+    <div class="container container-default custom-area">
+        <div class="row flex-row-reverse">
+            <div class="col-lg-9 col-12 col-custom widget-mt">
+
+                <div class="shop_toolbar_wrapper mb-30">
+                    <div class="shop_toolbar_btn">
+                        <button data-role="grid_3" type="button" class="active btn-grid-3" title="Grid"><i class="fa fa-th"></i></button>
+                        <button data-role="grid_list" type="button" class="btn-list" title="List"><i class="fa fa-th-list"></i></button>
+                    </div>
+                    <div class="shop-select">
+                        <form class="d-flex flex-column w-100" action="#">
+                            <div class="form-group">
+                                <select class="form-control nice-select w-100">
+                                    <option selected value="1">Alphabetically, A-Z</option>
+                                    <option value="2">Sort by popularity</option>
+                                    <option value="3">Sort by newness</option>
+                                    <option value="4">Sort by price: low to high</option>
+                                    <option value="5">Sort by price: high to low</option>
+                                    <option value="6">Product Name: Z</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                @* Kiểm tra Model có null không *@
+                @if (Model != null && Model.Any())
+                {
+                    <div class="row shop_wrapper grid_3">
+                        @foreach (var item in Model)
+                        {
+                            if (item != null)
+                            {
+                                var imageUrl = item.ProductImages != null && item.ProductImages.Any()
+                                    ? item.ProductImages.FirstOrDefault()?.ImageUrl ?? "/assets/images/no-image.png"
+                                    : "/assets/images/no-image.png";
+
+                                int avgRating = item.ReviewProducts != null && item.ReviewProducts.Any()
+                                    ? (int)Math.Round(item.ReviewProducts.Average(r => r.Rating))
+                                    : 0;
+
+                                <div class="col-md-6 col-sm-6 col-lg-4 col-custom product-area">
+                                    <div class="product-item">
+                                        <div class="single-product position-relative mr-0 ml-0">
+                                            <div class="product-image">
+                                                <a class="d-block" href="@Url.Action("Detail", "Shop", new { id = item.ProductId })">
+                                                    <img src="@imageUrl" alt="@(item.ProductName ?? "Product")" class="product-image-1 w-100">
+                                                    <img src="~/Images/Products/04f1b4c5-643d-4c23-b8f1-c28051e531cc.jpg" />
+                                                    
+                                                    <img src="~/Images/Products/04f1b4c5-643d-4c23-b8f1-c28051e531cc.jpg" />
+                                                </a>
+                                                @if (item.Price < 100)
+                                                {
+                                                    <span class="onsale">Sale!</span>
+                                                }
+                                            </div>
+                                            <div class="product-content">
+                                                <div class="product-info-section">
+                                                    <div class="product-title">
+                                                        <h4 class="title-2">
+                                                            <a href="@Url.Action("Detail", "Shop", new { id = item.ProductId })">
+                                                                @(item.ProductName ?? "Unnamed Product")
+                                                            </a>
+                                                        </h4>
+                                                    </div>
+                                                    <div class="product-rating">
+                                                        @for (int i = 1; i <= 5; i++)
+                                                        {
+                                                            if (i <= avgRating)
+                                                            {
+                                                                <i class="fa fa-star"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="fa fa-star-o"></i>
+                                                            }
+                                                        }
+                                                    </div>
+                                                    <div class="price-box">
+                                                        <span class="regular-price" style="font-size: 18px; font-weight: bold; color: #e74c3c;">
+                                                            $@item.Price.ToString("N0")
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="product-action-section">
+                                                    @Html.Partial("_AddToCartButton", item)
+                                                </div>
+                                            </div>
+                                            <div class="product-content-listview">
+                                                <div class="product-title">
+                                                    <h4 class="title-2">
+                                                        <a href="@Url.Action("Detail", "Shop", new { id = item.ProductId })">
+                                                            @(item.ProductName ?? "Unnamed Product")
+                                                        </a>
+                                                    </h4>
+                                                </div>
+                                                <div class="product-rating">
+                                                    @for (int i = 1; i <= 5; i++)
+                                                    {
+                                                        <i class="fa fa-star @(i <= avgRating ? "checked" : "unchecked")"></i>
+                                                    }
+                                                </div>
+                                                <div class="price-box">
+                                                    <span class="regular-price" style="font-size: 18px; font-weight: bold; color: #e74c3c;">
+                                                        $@item.Price.ToString("N0")
+                                                    </span>
+                                                </div>
+                                                <p class="desc-content">@(item.Description ?? "")</p>
+                                                <div class="button-listview">
+                                                    @Html.Partial("_AddToCartButton", item)
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-info text-center">
+                                <h4>Không có sản phẩm nào</h4>
+                                <p>Hiện tại không có sản phẩm nào để hiển thị.</p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-sm-12 col-custom">
+                        <div class="toolbar-bottom">
+                            <div class="pagination">
+                                <ul>
+                                    <li class="current">1</li>
+                                    <li><a href="#">2</a></li>
+                                    <li><a href="#">3</a></li>
+                                    <li class="next"><a href="#">next</a></li>
+                                    <li><a href="#">&gt;&gt;</a></li>
+                                </ul>
+                            </div>
+                            <p class="desc-content text-center text-sm-right mb-0">
+                                Showing @(Model?.Count() ?? 0) products
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-12 col-custom">
+                @{
+                    try
+                    {
+                        @Html.Action("ShopMenu", "Shop")
+                    }
+                    catch (Exception ex)
+                    {
+                        <!-- ShopMenu không load được: @ex.Message -->
+                        <div class="alert alert-warning">
+                            <small>Sidebar đang được tải...</small>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Kiểm tra xem các element cần thiết có tồn tại không
+        if (typeof $ === 'undefined') {
+            console.error('jQuery chưa được load');
+            return;
+        }
+
+        // Xử lý grid/list view
+        $('.btn-grid-3, .btn-list').on('click', function () {
+            var role = $(this).data('role');
+            if (role === 'grid_3') {
+                $('.shop_wrapper').removeClass('list_view').addClass('grid_3');
+                $('.btn-grid-3').addClass('active');
+                $('.btn-list').removeClass('active');
+            } else if (role === 'grid_list') {
+                $('.shop_wrapper').removeClass('grid_3').addClass('list_view');
+                $('.btn-list').addClass('active');
+                $('.btn-grid-3').removeClass('active');
+            }
+        });
+
+        // Xử lý sort dropdown
+        $('.nice-select').on('change', function () {
+            var sortValue = $(this).val();
+            // Implement sorting logic here
+            console.log('Sort by:', sortValue);
+        });
+    });
+</script>

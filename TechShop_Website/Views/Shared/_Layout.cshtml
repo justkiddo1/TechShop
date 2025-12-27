@@ -1,0 +1,556 @@
+﻿
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TechShop</title>
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <meta name="robots" content="noindex, follow" />
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!-- Favicon -->
+    <link rel="shortcut icon" type="image/x-icon" href="~/User_Template/assets/images/favicon.ico">
+
+    <!-- CSS
+    ============================================ -->
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/vendor/bootstrap.min.css">
+    <!-- Font Awesome CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/vendor/font.awesome.min.css">
+    <!-- Linear Icons CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/vendor/linearicons.min.css">
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/plugins/swiper-bundle.min.css">
+    <!-- Animation CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/plugins/animate.min.css">
+    <!-- Jquery ui CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/plugins/jquery-ui.min.css">
+    <!-- Nice Select CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/plugins/nice-select.min.css">
+    <!-- Magnific Popup -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/plugins/magnific-popup.css">
+    <!-- Brand Logo -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/brand_logo.css" />
+    <!--Categories Area-->
+    <link rel="stylesheet" href="~/User_Template/assets//css/category_area.css" />
+    <!--Font Awesome-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!--Set Eye Icon-->
+    <link href="~/User_Template/assets/css/SetEyeIcon.css"/>
+
+    <!-- Main Style CSS -->
+    <link rel="stylesheet" href="~/User_Template/assets/css/style.css">
+</head>
+<body>
+    <!-- Header Area Start Here -->
+    <header class="main-header-area">
+        <!-- Main Header Area Start -->
+        <div class="main-header header-transparent header-sticky">
+            <div class="container-fluid">
+                <div class="row align-items-center">
+                    <div class="col-lg-2 col-xl-2 col-md-6 col-6 col-custom">
+                        <div class="header-logo d-flex align-items-center">
+                            <a href="index.html">
+                                <img class="img-full" src="~/User_Template/assets/images/logo/logo.png" alt="Header Logo">
+                            </a>
+                            @if (Session["LoggedInUser"] != null)
+                            {
+                                var currentUser = (TechShop_Website.Models.Entities.User)Session["LoggedInUser"];
+                                <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+                                    <img src="@Url.Content(currentUser.ImageUrl ?? "~/Uploads/UserImages/default-user.png")"
+                                         alt="Profile" style="width: 30px; height: 30px; border-radius: 50%;" />
+                                    <span style="display: flex; align-items: center;">
+                                        Hello, <strong style="margin-left: 4px;">@currentUser.UserName</strong>
+                                    </span>
+                                    <span>|</span>
+                                    @Html.ActionLink("Logout", "Logout", "Account", null, new { @class = "btn btn-sm btn-outline-dark", style = "margin-left: 5px;" })
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="user-info float-right text-right">
+                                    @Html.ActionLink("Login", "Login", "Account", null, new { @class = "btn btn-link text-dark" })
+                                    @Html.ActionLink("Register", "Register", "Account", null, new { @class = "btn btn-link ms-3 text-dark" })
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-lg-8 d-none d-lg-flex justify-content-center col-custom" id="navbarCollapse">
+                        <nav class="main-nav d-none d-lg-flex">
+                            <ul class="nav">
+                                <li>
+                                    <a class="active" href="@Url.Action("Index","Home")">
+                                        <span class="menu-text"> Home</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="@Url.Action("ShopPage","Shop")">
+                                        <span class="menu-text">Shop</span>
+                                        <i class="fa fa-angle-down"></i>
+                                    </a>
+                                    @Html.Action("ShopMenu", "Shop")
+                                </li>
+                                <li>
+                                    <a href="blog-details-fullwidth.html">
+                                        <span class="menu-text"> Blog</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#">
+                                        <span class="menu-text"> Pages</span>
+                                        <i class="fa fa-angle-down"></i>
+                                    </a>
+                                    <ul class="dropdown-submenu dropdown-hover">
+                                        <li><a href="contact-us.html">Contact</a></li>
+                                        <li><a href="my-account.html">My Account</a></li>
+                                        <li><a href="frequently-questions.html">FAQ</a></li>
+                                    </ul>
+                                </li>
+                                <li>
+                                    <a href="about-us.html">
+                                        <span class="menu-text"> About Us</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="contact-us.html">
+                                        <span class="menu-text">Contact Us</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                    <li class="minicart-wrap">
+                        <a href="@Url.Action("Index", "Cart")" class="minicart-btn toolbar-btn">
+                            <i class="fa fa-shopping-cart"></i>
+                            <span class="cart-item_count" id="cartItemCount">0</span>
+                        </a>
+                    </li>
+                </div>
+                </li>
+                <!-- Main Header Area End -->
+                <!-- off-canvas menu start -->
+                <aside class="off-canvas-wrapper" id="mobileMenu">
+                    <div class="off-canvas-overlay"></div>
+                    <div class="off-canvas-inner-content">
+                        <div class="btn-close-off-canvas">
+                            <i class="fa fa-times"></i>
+                        </div>
+                        <div class="off-canvas-inner">
+                            <div class="search-box-offcanvas">
+                                <form>
+                                    <input type="text" placeholder="Search product...">
+                                    <button class="search-btn"><i class="fa fa-search"></i></button>
+                                </form>
+                            </div>
+                            <!-- mobile menu start -->
+                            <div class="mobile-navigation">
+                                <!-- mobile menu navigation start -->
+                                <nav>
+                                    <ul class="mobile-menu">
+                                        <li> <a href="#">Home</a> </li>
+
+                                        <li class="menu-item-has-children">
+                                            <a href="#">Shop</a>
+                                            <ul class="megamenu dropdown">
+                                                <li class="mega-title has-children">
+                                                    <a href="#">Product Details</a>
+                                                    <ul class="dropdown">
+                                                        <li><a href="product-details.html">Single Product Details</a></li>
+                                                        <li><a href="variable-product-details.html">Variable Product Details</a></li>
+                                                        <li><a href="external-product-details.html">External Product Details</a></li>
+                                                        <li><a href="gallery-product-details.html">Gallery Product Details</a></li>
+                                                        <li><a href="countdown-product-details.html">Countdown Product Details</a></li>
+                                                    </ul>
+                                                </li>
+                                                <li class="mega-title has-children">
+                                                    <a href="#">Others</a>
+                                                    <ul class="dropdown">
+                                                        <li><a href="error404.html">Error 404</a></li>
+                                                        <li><a href="compare.html">Compare Page</a></li>
+                                                        <li><a href="cart.html">Cart Page</a></li>
+                                                        <li><a href="checkout.html">Checkout Page</a></li>
+                                                        <li><a href="wishlist.html">Wish List Page</a></li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </li>
+                                        <li class="menu-item-has-children ">
+                                            <a href="#">Blog</a>
+                                            <ul class="dropdown">
+                                                <li><a href="blog.html">Blog Left Sidebar</a></li>
+                                                <li><a href="blog-list-right-sidebar.html">Blog List Right Sidebar</a></li>
+                                                <li><a href="blog-list-fullwidth.html">Blog List Fullwidth</a></li>
+                                                <li><a href="blog-grid.html">Blog Grid Page</a></li>
+                                                <li><a href="blog-grid-right-sidebar.html">Blog Grid Right Sidebar</a></li>
+                                                <li><a href="blog-grid-fullwidth.html">Blog Grid Fullwidth</a></li>
+                                                <li><a href="blog-details-sidebar.html">Blog Details Sidebar Page</a></li>
+                                                <li><a href="blog-details-fullwidth.html">Blog Details Fullwidth Page</a></li>
+                                            </ul>
+                                        </li>
+                                        <li class="menu-item-has-children ">
+                                            <a href="#">Pages</a>
+                                            <ul class="dropdown">
+                                                <li><a href="frequently-questions.html">FAQ</a></li>
+                                                <li><a href="my-account.html">My Account</a></li>
+                                                <li><a href="login-register.html">login &amp; register</a></li>
+                                            </ul>
+                                        </li>
+                                        <li><a href="about-us.html">About Us</a></li>
+                                        <li><a href="contact-us.html">Contact</a></li>
+                                    </ul>
+                                </nav>
+                                <!-- mobile menu navigation end -->
+                            </div>
+                            <!-- mobile menu end -->
+                            <div class="offcanvas-widget-area">
+                                <div class="switcher">
+                                    <div class="language">
+                                        <span class="switcher-title">Language: </span>
+                                        <div class="switcher-menu">
+                                            <ul>
+                                                <li>
+                                                    <a href="#">English</a>
+                                                    <ul class="switcher-dropdown">
+                                                        <li><a href="#">German</a></li>
+                                                        <li><a href="#">French</a></li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="currency">
+                                        <span class="switcher-title">Currency: </span>
+                                        <div class="switcher-menu">
+                                            <ul>
+                                                <li>
+                                                    <a href="#">$ USD</a>
+                                                    <ul class="switcher-dropdown">
+                                                        <li><a href="#">€ EUR</a></li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="top-info-wrap text-left text-black">
+                                    <ul class="address-info">
+                                        <li>
+                                            <i class="fa fa-phone"></i>
+                                            <a href="info%40yourdomain.html">(1245) 2456 012</a>
+                                        </li>
+                                        <li>
+                                            <i class="fa fa-envelope"></i>
+                                            <a href="info%40yourdomain.html">info@yourdomain.com</a>
+                                        </li>
+                                    </ul>
+                                    <div class="widget-social">
+                                        <a class="facebook-color-bg" title="Facebook-f" href="#"><i class="fa fa-facebook-f"></i></a>
+                                        <a class="twitter-color-bg" title="Twitter" href="#"><i class="fa fa-twitter"></i></a>
+                                        <a class="linkedin-color-bg" title="Linkedin" href="#"><i class="fa fa-linkedin"></i></a>
+                                        <a class="youtube-color-bg" title="Youtube" href="#"><i class="fa fa-youtube"></i></a>
+                                        <a class="vimeo-color-bg" title="Vimeo" href="#"><i class="fa fa-vimeo"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+                <!-- off-canvas menu end -->
+                <!-- off-canvas menu start -->
+                <aside class="off-canvas-menu-wrapper" id="sideMenu">
+                    <div class="off-canvas-overlay"></div>
+                    <div class="off-canvas-inner-content">
+                        <div class="off-canvas-inner">
+                            <div class="btn-close-off-canvas">
+                                <i class="fa fa-times"></i>
+                            </div>
+                            <!-- offcanvas widget area start -->
+                            <div class="offcanvas-widget-area">
+                                <ul class="menu-top-menu">
+                                    <li><a href="about-us.html">About Us</a></li>
+                                </ul>
+                                <p class="desc-content">
+                                    <b>Welcome to TechShop – Your Gateway to Next-Gen Technology!</b> <br />
+                                    At TechShop, we don’t just sell tech – we power your passion. Whether you're a hardcore gamer, a digital creator, or a tech enthusiast, we bring you the latest and greatest in high-performance PCs, cutting-edge components, and top-tier accessories.
+
+                                    Founded with a love for innovation and a mission to deliver quality, TechShop is your trusted partner in building the ultimate tech experience. We hand-pick every product, ensure unbeatable value, and provide support that’s as reliable as your rig.
+
+                                    Join our growing community of tech lovers, and explore a store where technology meets passion.
+                                </p>
+                                <div class="switcher">
+                                    <div class="language">
+                                        <span class="switcher-title">Language: </span>
+                                        <div class="switcher-menu">
+                                            <ul>
+                                                <li>
+                                                    <a href="#">English</a>
+                                                    <ul class="switcher-dropdown">
+                                                        <li><a href="#">German</a></li>
+                                                        <li><a href="#">French</a></li>
+                                                        <li><a href="#">Vietnamese</a></li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="currency">
+                                        <span class="switcher-title">Currency: </span>
+                                        <div class="switcher-menu">
+                                            <ul>
+                                                <li>
+                                                    <a href="#">$ USD</a>
+                                                    <ul class="switcher-dropdown">
+                                                        <li><a href="#">€ EUR</a></li>
+                                                    </ul>
+                                                    <ul class="switcher-dropdown">
+                                                        <li><a href="#">đ VND</a></li>
+                                                    </ul>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="top-info-wrap text-left text-black">
+                                    <ul class="address-info">
+                                        <li>
+                                            <i class="fa fa-phone"></i>
+                                            <a href="info%40yourdomain.html">(1245) 2456 012</a>
+                                        </li>
+                                        <li>
+                                            <i class="fa fa-envelope"></i>
+                                            <a href="info%40yourdomain.html">info@yourdomain.com</a>
+                                        </li>
+                                    </ul>
+                                    <div class="widget-social">
+                                        <a class="facebook-color-bg" title="Facebook-f" href="#"><i class="fa fa-facebook-f"></i></a>
+                                        <a class="twitter-color-bg" title="Twitter" href="#"><i class="fa fa-twitter"></i></a>
+                                        <a class="linkedin-color-bg" title="Linkedin" href="#"><i class="fa fa-linkedin"></i></a>
+                                        <a class="youtube-color-bg" title="Youtube" href="#"><i class="fa fa-youtube"></i></a>
+                                        <a class="vimeo-color-bg" title="Vimeo" href="#"><i class="fa fa-vimeo"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- offcanvas widget area end -->
+                        </div>
+                    </div>
+                </aside>
+                <!-- off-canvas menu end -->
+    </header>
+    <!-- Header Area End Here -->
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <!--Footer Area Start-->
+    <footer class="footer-area">
+        <div class="footer-widget-area">
+            <div class="container container-default custom-area">
+                <div class="row">
+                    <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-custom">
+                        <div class="single-footer-widget m-0">
+                            <div class="footer-logo">
+                                <a href="index.html">
+                                    <img src="~/User_Template/assets/images/logo/logo.png" alt="Logo Image">
+                                </a>
+                            </div>
+                            <p class="desc-content">Lorem Khaled Ipsum is a major key to success. To be successful you’ve got to work hard you’ve got to make it.</p>
+                            <div class="social-links">
+                                <ul class="d-flex">
+                                    <li>
+                                        <a class="rounded-circle" href="#" title="Facebook">
+                                            <i class="fa fa-facebook-f"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="rounded-circle" href="#" title="Twitter">
+                                            <i class="fa fa-twitter"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="rounded-circle" href="#" title="Linkedin">
+                                            <i class="fa fa-linkedin"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="rounded-circle" href="#" title="Youtube">
+                                            <i class="fa fa-youtube"></i>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="rounded-circle" href="#" title="Vimeo">
+                                            <i class="fa fa-vimeo"></i>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-2 col-custom">
+                        <div class="single-footer-widget">
+                            <h2 class="widget-title">Quicklink</h2>
+                            <ul class="widget-list">
+                                <li><a href="about-us.html">About</a></li>
+                                <li><a href="blog.html">Blog</a></li>
+                                <li><a href="shop.html">Shop</a></li>
+                                <li><a href="cart.html">Cart</a></li>
+                                <li><a href="contact-us.html">Contact</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-md-6 col-lg-3 col-custom">
+                        <div class="single-footer-widget">
+                            <h2 class="widget-title">See Information</h2>
+                            <div class="widget-body">
+                                <address>123, ABC, Road ##, Main City, Your address goes here.<br>Phone: 01234 567 890<br>Email: https://example.com</address>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-copyright-area">
+            <div class="container custom-area">
+                <div class="row">
+                    <div class="col-12 text-center col-custom">
+                        <div class="copyright-content">
+                            <p>Copyright © 2021 <a href="https://hasthemes.com/" title="https://hasthemes.com/">HasThemes</a> | Built with&nbsp;<strong>FloSun</strong>&nbsp;by <a href="https://hasthemes.com/" title="https://hasthemes.com/">HasThemes</a>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!--Footer Area End-->
+    <!-- Scroll to Top Start -->
+    <a class="scroll-to-top" href="#">
+        <i class="lnr lnr-arrow-up"></i>
+    </a>
+    <!-- Scroll to Top End -->
+    <!-- JS
+    ============================================ -->
+    <!-- jQuery JS -->
+    <script src="~/User_Template/assets/js/vendor/jquery-3.6.0.min.js"></script>
+    <!-- jQuery Migrate JS -->
+    <script src="~/User_Template/assets/js/vendor/jquery-migrate-3.3.2.min.js"></script>
+    <!-- Modernizer JS -->
+    <script src="~/User_Template/assets/js/vendor/modernizr-3.7.1.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="~/User_Template/assets/js/vendor/bootstrap.bundle.min.js"></script>
+
+    <!-- Swiper Slider JS -->
+    <script src="~/User_Template/assets/js/plugins/swiper-bundle.min.js"></script>
+    <!-- nice select JS -->
+    <script src="~/User_Template/assets/js/plugins/nice-select.min.js"></script>
+    <!-- Ajaxchimpt js -->
+    <script src="~/User_Template/assets/js/plugins/jquery.ajaxchimp.min.js"></script>
+    <!-- Jquery Ui js -->
+    <script src="~/User_Template/assets/js/plugins/jquery-ui.min.js"></script>
+    <!-- Jquery Countdown js -->
+    <script src="~/User_Template/assets/js/plugins/jquery.countdown.min.js"></script>
+    <!-- jquery magnific popup js -->
+    <script src="~/User_Template/assets/js/plugins/jquery.magnific-popup.min.js"></script>
+
+    <!-- Main JS -->
+    <script src="~/User_Template/assets/js/main.js"></script>
+
+    <!--Add to Cart-->
+    <script src="~/Scripts/addToCart.js"></script>
+
+    <script>
+        $(function () {
+            // Get pathname of the current URL
+            var path = window.location.pathname;
+            // Select all "a"tags within #navbarCollapse before iterating
+            //This allows us to remove the 'active' class from all of them first
+            var $navLinks = $("#navbarCollapse a")
+            // Remove 'active' class from ALL navigation links first
+            $navLinks.removeClass("active");
+            // Iterate over each "a" tag within the pre-selected navigation links
+            $("#navbarCollapse a").each(function () {
+                //Get the pathname of the link's href
+                var linkPath = new URL(this.href).pathname;
+                // Compare the current URL's pathname with the link's pathname
+                if (path === linkPath) {
+                    $(this).addClass("active");
+                }
+            });
+        });
+    </script>
+
+    <script>
+        function togglePassword(inputId, iconElement) {
+            const input = document.getElementById(inputId);
+            const type = input.getAttribute("type");
+
+            if (type === "password") {
+                input.setAttribute("type", "text");
+                iconElement.classList.remove("fa-eye");
+                iconElement.classList.add("fa-eye-slash");
+            } else {
+                input.setAttribute("type", "password");
+                iconElement.classList.remove("fa-eye-slash");
+                iconElement.classList.add("fa-eye");
+            }
+        }
+    </script>
+
+    <script>
+    $(document).ready(function () {
+        $(".brand-item").hover(function () {
+            var brandId = $(this).data("brand-id");
+            var categoryMenu = $(".category-menu-colum");
+
+            // Gửi yêu cầu AJAX đến Controller
+            $.ajax({
+                url: '@Url.Action("GetCategoriesByBrand", "Shop")',
+                type: "GET",
+                data: { brandId: brandId },
+                success: function (data) {
+                    var categoryList = $("#category-list");
+                    categoryList.empty(); // Xóa các mục cũ
+
+                    // Thêm các danh mục mới vào dropdown
+                    if (data.length > 0) {
+                        $.each(data, function (index, category) {
+                            var li = '<li><a href="@Url.Content("~/Shop/ShopPage?categoryId=")' + category.id + '">' + category.name + '</a></li>';
+                            categoryList.append(li);
+                        });
+                        categoryMenu.show(); // Hiển thị dropdown
+                    } else {
+                        categoryMenu.hide(); // Ẩn nếu không có danh mục
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Lỗi khi tải danh mục: " + error);
+                    $(".category-menu-colum").hide();
+                }
+            });
+        });
+
+        // Ẩn dropdown danh mục khi con trỏ chuột rời khỏi menu
+        $(".mega-menu").mouseleave(function() {
+            $(".category-menu-colum").hide();
+        });
+    });
+    </script>
+
+    <script>
+    $(document).ready(function() {
+        updateCartCount();
+    });
+
+    function updateCartCount() {
+        $.get('@Url.Action("GetCartCount", "Cart")', function(count) {
+            $('#cartItemCount').text(count);
+        });
+    }
+    </script>
+    @RenderSection("Scripts", required: false)
+    @RenderSection("Breadcrumb", required: false)
+</body>
+</html>

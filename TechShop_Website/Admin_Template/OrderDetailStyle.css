@@ -1,0 +1,145 @@
+﻿.page-content-wrapper {
+    margin-left: 260px;
+    margin-top: 70px;
+    padding: 20px;
+    min-height: calc(100vh - 70px);
+}
+/* Responsive fixes */
+@media (max-width: 768px) {
+    .page-content-wrapper {
+        margin-left: 0;
+        padding: 15px;
+        margin-top: 60px;
+    }
+}
+/* Mini sidebar adjustment */
+.mini-sidebar .page-content-wrapper {
+    margin-left: 70px;
+}
+/* Print styles */
+@media print {
+    .btn-toolbar, .card-header, .timeline, nav, .left-sidebar, .topbar {
+        display: none !important;
+    }
+
+    .page-content-wrapper {
+        margin-left: 0 !important;
+        margin-top: 0 !important;
+        padding: 0 !important;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+}
+
+.bg-purple {
+    background-color: #6f42c1 !important;
+}
+
+.avatar {
+    font-size: 1.2rem;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e3e6f0;
+    }
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #e3e6f0;
+}
+
+.timeline-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.timeline-description {
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-bottom: 0;
+}
+
+.fs-5 {
+    font-size: 1.25rem !important;
+}
+
+.fs-6 {
+    font-size: 1rem !important;
+}
+
+.font-monospace {
+    font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+}
+
+.toast-container {
+    z-index: 1055;
+}
+
+.shadow {
+    box-shadow: 0 .15rem 1.75rem 0 rgba(58, 59, 69, .15) !important;
+}
+
+/* Custom quantity display styling */
+.quantity-display {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    border-radius: 12px;
+    display: inline-block;
+    box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+    border: 2px solid #e3f2fd;
+    min-width: 50px;
+}
+
+    .quantity-display span {
+        color: #fff;
+        font-weight: 700;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .quantity-display:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        transition: all 0.2s ease;
+    }
+
+
+.quantity-display {
+    background-color: #f8f9fa;
+    border: 2px solid #007bff;
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: inline-block;
+    min-width: 45px;
+}
+
+.quantity-display span {
+    color: #007bff;
+    font-weight: 600;
+}
+

@@ -1,0 +1,551 @@
+﻿@model List<TechShop_Website.Models.Entities.User>
+@{
+    ViewBag.Title = "Quản Lý Khách Hàng";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/CustomerManagement.css" rel="stylesheet" />
+
+<div class="page-wrapper">
+    @* Success/Error Messages *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-modern alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-modern alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Statistics Cards -->
+    <div class="stats-container animate__animated animate__fadeInUp">
+        <div class="row g-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card primary">
+                    <i class="fas fa-users icon"></i>
+                    <span class="number">@(ViewBag.TotalCustomers ?? 0)</span>
+                    <span class="label">Tổng khách hàng</span>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card success">
+                    <i class="fas fa-user-check icon"></i>
+                    <span class="number">@(ViewBag.ActiveCustomers ?? 0)</span>
+                    <span class="label">Khách hàng hoạt động</span>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card warning">
+                    <i class="fas fa-shopping-cart icon"></i>
+                    <span class="number">@(ViewBag.OrdersThisMonth ?? 0)</span>
+                    <span class="label">Đơn hàng tháng này</span>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card info">
+                    <i class="fas fa-dollar-sign icon"></i>
+                    <span class="number">
+                        @{
+                            decimal revenue = ViewBag.RevenueThisMonth != null ? (decimal)ViewBag.RevenueThisMonth : 0;
+                        }
+                        @((revenue / 1000000).ToString("F1"))M
+                    </span>
+                    <span class="label">Doanh thu tháng (VNĐ)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="main-card animate__animated animate__fadeInUp animate__delay-1s">
+        <!-- Card Header -->
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-list"></i>
+                Danh Sách Khách Hàng
+            </h3>
+            <div class="card-actions">
+                <button class="btn btn-modern btn-success-modern" onclick="exportData()">
+                    <i class="fas fa-download"></i>
+                    Xuất Excel
+                </button>
+                <button class="btn btn-modern btn-primary-modern" onclick="openAddCustomerModal()">
+                    <i class="fas fa-plus"></i>
+                    Thêm khách hàng
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-section">
+            @using (Html.BeginForm("Index", "Customer", FormMethod.Get, new { @class = "filter-form" }))
+            {
+                <div class="filter-group">
+                    <div class="form-group">
+                        <label class="form-label">Tìm kiếm</label>
+                        @Html.TextBox("searchString", ViewBag.SearchString as string, new { @class = "form-control", placeholder = "Tên, email, số điện thoại..." })
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Trạng thái</label>
+                        @Html.DropDownList("statusFilter", new List<SelectListItem>
+                        {
+                            new SelectListItem { Text = "Tất cả", Value = "", Selected = string.IsNullOrEmpty(ViewBag.StatusFilter as string) },
+                            new SelectListItem { Text = "Hoạt động", Value = "active", Selected = "active".Equals(ViewBag.StatusFilter) },
+                            new SelectListItem { Text = "Không hoạt động", Value = "inactive", Selected = "inactive".Equals(ViewBag.StatusFilter) },
+                            new SelectListItem { Text = "Đã khóa", Value = "blocked", Selected = "blocked".Equals(ViewBag.StatusFilter) }
+                        }, new { @class = "form-select" })
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Ngày tham gia</label>
+                        @Html.TextBox("dateFilter", ViewBag.DateFilter as string, new { @class = "form-control", @type = "date" })
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-modern btn-primary-modern">
+                            <i class="fas fa-search"></i>
+                            Lọc
+                        </button>
+                        @Html.ActionLink("Đặt lại", "Index", "Customer", null, new { @class = "btn btn-modern", style = "background: #6c757d; color: white;" })
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-container">
+            <table class="table" id="customersTable">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Khách hàng</th>
+                        <th>Username</th>
+                        <th>Số điện thoại</th>
+                        <th>Địa chỉ</th>
+                        <th>Số đơn hàng</th>
+                        <th>Tổng chi tiêu</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int index = 1; }
+                    @if (Model != null && Model.Count > 0)
+                    {
+                        foreach (var customer in Model)
+                        {
+                            <tr>
+                                <td>@index</td>
+                                <td>
+                                    <div class="customer-info">
+                                        @if (!string.IsNullOrEmpty(customer.ImageUrl))
+                                        {
+                                            <img src="@customer.ImageUrl" alt="Avatar" class="customer-avatar">
+                                        }
+                                        else
+                                        {
+                                            <img src="https://via.placeholder.com/40/6f42c1/ffffff?text=@customer.Name.Substring(0,1).ToUpper()" alt="Avatar" class="customer-avatar">
+                                        }
+                                        <div>
+                                            <p class="customer-name">@customer.Name</p>
+                                            <p class="customer-email">@customer.Email</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="text-muted">@@@customer.UserName</span>
+                                </td>
+                                <td>@customer.Mobile</td>
+                                <td>@(string.IsNullOrEmpty(customer.Address) ? "Chưa cập nhật" : customer.Address)</td>
+                                @*<td>@customer.CreatedDate.ToString("dd/MM/yyyy")</td>*@
+                                <td>
+                                    @{
+                                        var orderStats = ViewBag.OrderStats as Dictionary<int, TechShop_Website.Models.ViewModels.CustomerOrderStatsViewModel>;
+                                        int orderCount = 0;
+                                        if (orderStats != null && orderStats.ContainsKey(customer.User_id))
+                                        {
+                                            orderCount = orderStats[customer.User_id].OrderCount;
+                                        }
+                                    }
+                                    <span class="badge @(orderCount > 0 ? "badge-info" : "badge-secondary")">
+                                        @orderCount đơn
+                                    </span>
+                                </td>
+                                <td>
+                                    @{
+                                        decimal totalSpent = 0;
+                                        if (orderStats != null && orderStats.ContainsKey(customer.User_id))
+                                        {
+                                            totalSpent = orderStats[customer.User_id].TotalSpent;
+                                        }
+                                    }
+                                    <span class="@(totalSpent > 0 ? "text-success fw-bold" : "text-muted")">
+                                        @totalSpent.ToString("N0")đ
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (customer.IsActive && customer.IsEmailVerified)
+                                    {
+                                        <span class="badge badge-modern badge-success">
+                                            <i class="fas fa-check-circle me-1"></i>Hoạt động
+                                        </span>
+                                    }
+                                    else if (!customer.IsActive)
+                                    {
+                                        <span class="badge badge-modern badge-danger">
+                                            <i class="fas fa-ban me-1"></i>Đã khóa
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-modern badge-warning">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>Chưa xác thực
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-view" onclick="viewCustomer(@customer.User_id)" title="Xem chi tiết">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn-action btn-edit" onclick="editCustomer(@customer.User_id)" title="Chỉnh sửa">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        @{
+                                            var customersWithOrders = ViewBag.CustomersWithOrders as List<int>;
+                                            bool hasOrders = customersWithOrders != null && customersWithOrders.Contains(customer.User_id);
+                                        }
+                                        @if (!hasOrders)
+                                        {
+                                            <button class="btn-action btn-delete" onclick="deleteCustomer(@customer.User_id)" title="Xóa">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn-action btn-delete disabled" title="Không thể xóa - Đã có đơn hàng" disabled>
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        }
+                                        <button class="btn-action @(customer.IsActive ? "btn-delete" : "btn-success")"
+                                                onclick="toggleStatus(@customer.User_id)"
+                                                title="@(customer.IsActive ? "Khóa tài khoản" : "Kích hoạt tài khoản")">
+                                            <i class="fas @(customer.IsActive ? "fa-lock" : "fa-unlock")"></i>
+                                        </button>
+                                        <button class="btn-action @(customer.IsEmailVerified ? "btn-warning" : "btn-info")"
+                                                onclick="toggleEmailVerification(@customer.User_id)"
+                                                title="@(customer.IsEmailVerified ? "Bỏ xác thực email" : "Xác thực email")">
+                                            <i class="fas @(customer.IsEmailVerified ? "fa-envelope-open" : "fa-envelope")"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="10" class="text-center py-4">
+                                <div class="empty-state">
+                                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Không có khách hàng nào</h5>
+                                    <p class="text-muted">
+                                        @if (ViewBag.IsFiltered == true)
+                                        {
+                                            <span>Không tìm thấy khách hàng phù hợp với bộ lọc.</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Chưa có khách hàng nào trong hệ thống.</span>
+                                        }
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (ViewBag.IsFiltered == true)
+        {
+            <div class="filter-info">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Hiển thị <strong>@(ViewBag.FilteredCount ?? 0)</strong> khách hàng sau khi lọc.
+                    @Html.ActionLink("Xem tất cả", "Index", "Customer", null, new { @class = "btn btn-sm btn-outline-primary ms-2" })
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modals Container -->
+<div id="modalsContainer"></div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables.net/1.13.4/jquery.dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables.net-bs5/1.13.4/dataTables.bootstrap5.min.js"></script>
+    <!-- SweetAlert2 for better confirmations -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Tạo bảng dữ liệu
+            $('#customersTable').DataTable({
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.4/i18n/vi.json"
+                },
+                "pageLength": 10,
+                "ordering": true,
+                "searching": false, 
+                "info": true,
+                "lengthChange": false,
+                "pagingType": "full_numbers",
+                "dom": 'rt<"d-flex justify-content-between align-items-center mt-3"ip>',
+                "columnDefs": [
+                    { "orderable": false, "targets": [0, 8] }, 
+                    { "className": "text-center", "targets": [0, 5, 7, 8] } // Center align specific columns
+                ],
+                "order": [[1, "asc"]] // Sort by customer name ascending by default
+            });
+
+            // Auto-hide alerts after 5 seconds
+            setTimeout(function() {
+                $('.alert').fadeOut('slow');
+            }, 5000);
+
+            // Initialize tooltips
+            $('[title]').tooltip();
+        });
+
+        // Customer management functions
+        function viewCustomer(id) {
+            showLoading();
+            $.get('@Url.Action("Details", "Customer")/' + id, function(data) {
+                hideLoading();
+                $('#modalsContainer').html(data);
+                $('#customerDetailModal').modal('show');
+            }).fail(function() {
+                hideLoading();
+                showNotification('Có lỗi xảy ra khi tải thông tin khách hàng!', 'error');
+            });
+        }
+
+        function editCustomer(id) {
+            showLoading();
+            $.get('@Url.Action("Edit", "Customer")/' + id, function(data) {
+                hideLoading();
+                $('#modalsContainer').html(data);
+                $('#editCustomerModal').modal('show');
+            }).fail(function() {
+                hideLoading();
+                showNotification('Có lỗi xảy ra khi tải thông tin chỉnh sửa!', 'error');
+            });
+        }
+
+        function deleteCustomer(id) {
+            Swal.fire({
+                title: 'Xác nhận xóa',
+                text: 'Bạn có chắc chắn muốn xóa khách hàng này? Hành động này không thể hoàn tác!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Xóa',
+                cancelButtonText: 'Hủy'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showLoading();
+                    $.post('@Url.Action("Delete", "Customer")/' + id, function(response) {
+                        hideLoading();
+                        if (response.success) {
+                            showNotification(response.message, 'success');
+                            setTimeout(function() {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            showNotification(response.message, 'error');
+                        }
+                    }).fail(function() {
+                        hideLoading();
+                        showNotification('Có lỗi xảy ra khi xóa khách hàng!', 'error');
+                    });
+                }
+            });
+        }
+
+        function toggleStatus(id) {
+            showLoading();
+            $.post('@Url.Action("ToggleStatus", "Customer")/' + id, function(response) {
+                hideLoading();
+                if (response.success) {
+                    showNotification(response.message, 'success');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showNotification(response.message, 'error');
+                }
+            }).fail(function() {
+                hideLoading();
+                showNotification('Có lỗi xảy ra khi thay đổi trạng thái!', 'error');
+            });
+        }
+
+        function toggleEmailVerification(id) {
+            showLoading();
+            $.post('@Url.Action("ToggleEmailVerification", "Customer")/' + id, function(response) {
+                hideLoading();
+                if (response.success) {
+                    showNotification(response.message, 'success');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showNotification(response.message, 'error');
+                }
+            }).fail(function() {
+                hideLoading();
+                showNotification('Có lỗi xảy ra khi thay đổi trạng thái email!', 'error');
+            });
+        }
+
+        function openAddCustomerModal() {
+            showLoading();
+            $.get('@Url.Action("Create", "Customer")', function(data) {
+                hideLoading();
+                $('#modalsContainer').html(data);
+                $('#addCustomerModal').modal('show');
+            }).fail(function() {
+                hideLoading();
+                showNotification('Có lỗi xảy ra khi tải form thêm khách hàng!', 'error');
+            });
+        }
+
+        function exportData() {
+            showLoading();
+            window.location.href = '@Url.Action("Export", "Customer")';
+            setTimeout(function() {
+                hideLoading();
+            }, 2000);
+            showNotification('Đang xuất dữ liệu ra file Excel...', 'info');
+        }
+
+        // Handle form submissions
+        $(document).on('submit', '#addCustomerForm', function(e) {
+            e.preventDefault();
+            const form = $(this);
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+
+            submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Đang xử lý...').prop('disabled', true);
+
+            $.post('@Url.Action("Create", "Customer")', form.serialize(), function(response) {
+                if (response.success) {
+                    $('#addCustomerModal').modal('hide');
+                    showNotification(response.message, 'success');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showNotification(response.message, 'error');
+                }
+            }).fail(function() {
+                showNotification('Có lỗi xảy ra khi thêm khách hàng!', 'error');
+            }).always(function() {
+                submitBtn.html(originalText).prop('disabled', false);
+            });
+        });
+
+        $(document).on('submit', '#editCustomerForm', function(e) {
+            e.preventDefault();
+            const form = $(this);
+            const submitBtn = form.find('button[type="submit"]');
+            const originalText = submitBtn.html();
+
+            submitBtn.html('<i class="fas fa-spinner fa-spin"></i> Đang xử lý...').prop('disabled', true);
+
+            $.post(form.attr('action'), form.serialize(), function(response) {
+                if (response.success) {
+                    $('#editCustomerModal').modal('hide');
+                    showNotification(response.message, 'success');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showNotification(response.message, 'error');
+                }
+            }).fail(function() {
+                showNotification('Có lỗi xảy ra khi cập nhật thông tin!', 'error');
+            }).always(function() {
+                submitBtn.html(originalText).prop('disabled', false);
+            });
+        });
+
+        // Utility functions
+        function showLoading() {
+            if (!$('#loadingOverlay').length) {
+                $('body').append(`
+                    <div id="loadingOverlay" class="position-fixed top-0 start-0 w-100 h-100 d-flex justify-content-center align-items-center" style="background: rgba(0,0,0,0.5); z-index: 9999;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
+                    </div>
+                `);
+            }
+        }
+
+        function hideLoading() {
+            $('#loadingOverlay').remove();
+        }
+
+        // Notification system
+        function showNotification(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-danger' : 'alert-info';
+            const iconClass = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+
+            const notification = `
+                <div class="alert ${alertClass} alert-modern alert-dismissible fade show position-fixed"
+                     style="top: 20px; right: 20px; z-index: 9999; min-width: 300px; max-width: 500px;" role="alert">
+                    <i class="fas ${iconClass} me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+
+            $('body').append(notification);
+
+            setTimeout(function() {
+                $('.alert').fadeOut('slow', function() {
+                    $(this).remove();
+                });
+            }, 5000);
+        }
+
+        // Add hover effects for stat cards
+        $('.stat-card').hover(
+            function() {
+                $(this).addClass('animate__animated animate__pulse');
+            },
+            function() {
+                $(this).removeClass('animate__animated animate__pulse');
+            }
+        );
+
+        // Search enhancement
+        $('.filter-form input, .filter-form select').on('keypress', function(e) {
+            if (e.which === 13) { // Enter key
+                $('.filter-form').submit();
+            }
+        });
+    </script>
+}

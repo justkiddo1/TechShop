@@ -1,0 +1,72 @@
+﻿
+.action-buttons {
+    display: flex;
+    flex-direction: column; 
+    gap: 10px; 
+    align-items: flex-start;
+}
+
+.action-buttons .btn {
+    min-width: 110px;
+    padding: 7px 10px;
+    font-size: 14px;
+    border-radius: 5px;
+    white-space: nowrap;
+    width: auto;
+    display: block;
+}
+
+.action-buttons .btn-info {
+    background-color: #3b82f6;
+    border: none;
+    color: #fff;
+}
+
+.action-buttons .btn-warning {
+    background-color: #fbbf24;
+    border: none;
+    color: #222;
+}
+
+.action-buttons .btn-danger {
+    background-color: #f87171;
+    border: none;
+    color: #fff;
+}
+
+.action-buttons .btn:hover {
+    opacity: 0.85;
+}
+
+.main-content {
+    margin-left: 250px;
+    padding: 20px;
+}
+
+@@media (max-width: 768px) {
+    .main-content {
+        margin-left: 0;
+        padding: 15px;
+    }
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.btn-group-vertical .btn {
+    width: 80px;
+}
+
+.custom-file-label::after {
+    content: "Chọn";
+}
+
+.badge {
+    font-size: 0.85em;
+}
+
+.pagination-sm .page-link {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}

@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- FontAwesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+<!-- Login Area Start Here -->
+<div class="login-register-area mt-no-text">
+    <div class="container custom-area">
+        <div class="row">
+            <div class="col-lg-6 offset-lg-3 col-md-8 offset-md-2 col-custom">
+                <div class="login-register-wrapper">
+                    <div class="section-content text-center mb-5">
+                        <h2 class="title-4 mb-2">Login</h2>
+                        <p class="desc-content">Please login using your account details below.</p>
+                    </div>
+
+                    @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger text-center mb-3" })
+
+                        <div class="single-input-item mb-3">
+                            <input type="text" name="UserName" class="form-control" placeholder="Email or Username" required />
+                        </div>
+
+                        <div class="single-input-item mb-3 position-relative">
+                            <input type="password" name="Password" class="form-control pr-5" placeholder="Enter your Password" id="PasswordField" required />
+                            <span class="password-toggle" onclick="togglePassword('PasswordField', this)" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer;">
+                                <i class="fa-solid fa-eye"></i>
+                            </span>
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            <div class="login-reg-form-meta d-flex align-items-center justify-content-between">
+                                <div class="remember-meta mb-3">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="rememberMe" />
+                                        <label class="custom-control-label" for="rememberMe">Remember Me</label>
+                                    </div>
+                                </div>
+                                @Html.ActionLink("Forgot Password", "ForgotPassword", "Account", null, new { @class = "forgot-pwd mb-3" })
+                            </div>
+                        </div>
+
+                        <div class="single-input-item mb-3">
+                            <button type="submit" class="btn flosun-button secondary-btn theme-color rounded-0 w-100">Login</button>
+                        </div>
+
+                        <div class="single-input-item text-center">
+                            <a href="@Url.Action("Register", "Account")">Create Account</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Login Area End Here -->
+
+<script>
+    function togglePassword(fieldId, iconElement) {
+        var field = document.getElementById(fieldId);
+        if (field.type === "password") {
+            field.type = "text";
+            iconElement.querySelector("i").classList.remove("fa-eye");
+            iconElement.querySelector("i").classList.add("fa-eye-slash");
+        } else {
+            field.type = "password";
+            iconElement.querySelector("i").classList.remove("fa-eye-slash");
+            iconElement.querySelector("i").classList.add("fa-eye");
+        }
+    }
+</script>

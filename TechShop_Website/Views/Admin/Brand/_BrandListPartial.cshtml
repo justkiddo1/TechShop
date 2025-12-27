@@ -1,0 +1,283 @@
+﻿@model IEnumerable<TechShop_Website.Models.Entities.Brand>
+
+<link href="~/Admin_Template/Brand_Partial_Style.css" rel="stylesheet"/>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-warning">
+        <i class="fas fa-exclamation-triangle"></i>
+        Không có hãng sản phẩm nào tồn tại.
+    </div>
+}
+else
+{
+    <div class="card brand-list-card">
+        <div class="card-header text-white brand-list-header">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-list me-2"></i>
+                Danh sách hãng sản phẩm (<span id="totalBrands">@Model.Count()</span> hãng)
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="brandTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>Tên hãng</th>
+                            <th>Mô tả</th>
+                            <th>Xuất xứ</th>
+                            <th>Website</th>
+                            <th style="width: 150px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brandTableBody">
+                        @{int index = 1;}
+                        @foreach (var item in Model)
+                        {
+                            <tr class="brand-row" data-index="@index">
+                                <td>@(index++)</td>
+                                <td><strong>@(item.Name ?? "N/A")</strong></td>
+                                <td class="brand-description" title="@(item.Description ?? "N/A")">@(item.Description ?? "N/A")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.CountryOfOrigin))
+                                    {
+                                        <span class="country-badge @GetCountryClass(item.CountryOfOrigin)">@item.CountryOfOrigin</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(item.Website))
+                                    {
+                                        <a href="@item.Website" target="_blank" class="website-link">
+                                            <i class="fas fa-external-link-alt"></i> @item.Website
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">N/A</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <button type="button" class="btn btn-warning btn-sm btn-edit-brand"
+                                                data-id="@item.Brand_Id"
+                                                data-name="@(item.Name ?? "")"
+                                                data-desc="@(item.Description ?? "")"
+                                                data-origin="@(item.CountryOfOrigin ?? "")"
+                                                data-web="@(item.Website ?? "")"
+                                                title="Edit Brand">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <a href="@Url.Action("Delete","Brand", new { id = item.Brand_Id })"
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('Bạn có chắc muốn xóa thương hiệu \" @item.Name \" này không?')"
+                                           title="Delete Brand">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="pagination-wrapper">
+            <div class="d-flex align-items-center">
+                <p class="pagination-info mb-0">
+                    Showing <span id="showingFrom">1</span> to <span id="showingTo">5</span> of <span id="totalItems">@Model.Count()</span> entries
+                </p>
+                <div class="items-per-page">
+                    <label for="itemsPerPage" class="mb-0">Show:</label>
+                    <select id="itemsPerPage" onchange="changeItemsPerPage(this.value)">
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                    </select>
+                </div>
+            </div>
+
+            <ul class="pagination-controls" id="paginationControls">
+                <li class="page-item" id="prevPage">
+                    <a class="page-link" href="javascript:void(0)" onclick="changePage('prev')">
+                        <i class="fas fa-chevron-left"></i>
+                    </a>
+                </li>
+                <!-- Page numbers will be generated by JavaScript -->
+                <li class="page-item" id="nextPage">
+                    <a class="page-link" href="javascript:void(0)" onclick="changePage('next')">
+                        <i class="fas fa-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Pagination variables
+        let currentPage = 1;
+        let itemsPerPage = 5;
+        let totalItems = @Model.Count();
+        let brands = [];
+
+        $(document).ready(function () {
+            // Store all brand rows
+            brands = $('.brand-row').toArray();
+
+            // Initialize pagination
+            updatePagination();
+
+            // Edit brand functionality
+            $(document).on('click', '.btn-edit-brand', function () {
+                try {
+                    var id = $(this).data("id");
+                    var name = $(this).data("name");
+                    var desc = $(this).data("desc");
+                    var origin = $(this).data("origin");
+                    var web = $(this).data("web");
+
+                    console.log("Editing brand:", { id, name, desc, origin, web });
+
+                    // Gán giá trị vào form
+                    $("#Form_BrandId").val(id);
+                    $("input[name='Form.Name']").val(name);
+                    $("input[name='Form.Description']").val(desc);
+                    $("input[name='Form.CountryOfOrigin']").val(origin);
+                    $("input[name='Form.Website']").val(web);
+
+                    // Đổi tiêu đề và nút
+                    $("#formTitle").html('<i class="fas fa-edit me-2"></i> Edit Brand');
+                    $("#btnSubmitIcon").removeClass("fa-plus").addClass("fa-edit");
+                    $("#btnSubmitText").text("Update");
+
+                    // Cuộn lên form
+                    $('html, body').animate({
+                        scrollTop: $(".custom-card").first().offset().top - 20
+                    }, 500);
+
+                    // Focus vào input đầu tiên
+                    $("input[name='Form.Name']").focus();
+
+                } catch (error) {
+                    console.error("Error in edit button click:", error);
+                    alert("Có lỗi khi load dữ liệu để chỉnh sửa.");
+                }
+            });
+
+            // Reset form when Reset button is clicked
+            $(document).on('click', "a[href*='Clear']", function () {
+                // Reset form title and button
+                $("#formTitle").html('<i class="fas fa-plus-circle me-2"></i> Add New Brand');
+                $("#btnSubmitIcon").removeClass("fa-edit").addClass("fa-plus");
+                $("#btnSubmitText").text("Add");
+            });
+        });
+
+        function updatePagination() {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+
+            // Hide all rows
+            $('.brand-row').hide();
+
+            // Show only current page rows
+            for (let i = startIndex; i < endIndex; i++) {
+                if (brands[i]) {
+                    $(brands[i]).show();
+                    // Update row numbers
+                    $(brands[i]).find('td:first').text(i + 1);
+                }
+            }
+
+            // Update pagination info
+            $('#showingFrom').text(startIndex + 1);
+            $('#showingTo').text(endIndex);
+            $('#totalItems').text(totalItems);
+
+            // Update pagination controls
+            updatePaginationControls(totalPages);
+        }
+
+        function updatePaginationControls(totalPages) {
+            const paginationControls = $('#paginationControls');
+
+            // Remove existing page number buttons
+            paginationControls.find('.page-number').remove();
+
+            // Add page number buttons
+            const maxVisiblePages = 5;
+            let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+
+            // Adjust start page if we're near the end
+            if (endPage - startPage + 1 < maxVisiblePages) {
+                startPage = Math.max(1, endPage - maxVisiblePages + 1);
+            }
+
+            // Insert page numbers before the next button
+            for (let i = startPage; i <= endPage; i++) {
+                const pageItem = $(`
+                    <li class="page-item page-number ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="javascript:void(0)" onclick="changePage(${i})">${i}</a>
+                    </li>
+                `);
+                $('#nextPage').before(pageItem);
+            }
+
+            // Update prev/next button states
+            $('#prevPage').toggleClass('disabled', currentPage === 1);
+            $('#nextPage').toggleClass('disabled', currentPage === totalPages);
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+            if (page === 'prev' && currentPage > 1) {
+                currentPage--;
+            } else if (page === 'next' && currentPage < totalPages) {
+                currentPage++;
+            } else if (typeof page === 'number' && page >= 1 && page <= totalPages) {
+                currentPage = page;
+            }
+
+            updatePagination();
+        }
+
+        function changeItemsPerPage(newItemsPerPage) {
+            itemsPerPage = parseInt(newItemsPerPage);
+            currentPage = 1; // Reset to first page
+            updatePagination();
+        }
+    </script>
+}
+
+@functions {
+    string GetCountryClass(string country)
+    {
+        if (string.IsNullOrEmpty(country)) return "";
+
+        switch (country.ToLower())
+        {
+            case "taiwan":
+                return "country-taiwan";
+            case "usa":
+            case "united states":
+                return "country-usa";
+            case "korea":
+            case "south korea":
+                return "country-korea";
+            case "china":
+                return "country-china";
+            default:
+                return "country-usa"; 
+        }
+    }
+}

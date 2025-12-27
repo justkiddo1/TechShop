@@ -1,0 +1,147 @@
+﻿@model TechShop_Website.Models.ViewModels.CustomerDetailViewModel
+@{
+    ViewBag.Title = "Details";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/CustomerDetail.css" rel="stylesheet"/>
+
+<div class="modal fade" id="customerDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-circle me-2"></i>
+                    Chi Tiết Khách Hàng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        @if (!string.IsNullOrEmpty(Model.Customer.ImageUrl))
+                        {
+                            <img src="@Model.Customer.ImageUrl" alt="Avatar" class="img-fluid rounded-circle" style="width: 120px; height: 120px; object-fit: cover; border: 3px solid var(--primary-color);">
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/120/6f42c1/ffffff?text=@Model.Customer.Name.Substring(0,1).ToUpper()" alt="Avatar" class="img-fluid rounded-circle" style="width: 120px; height: 120px; border: 3px solid var(--primary-color);">
+                        }
+                        <h5 class="mt-3 mb-0">@Model.Customer.Name</h5>
+                        <p class="text-muted">@Model.Customer.Email</p>
+                        @if (Model.Customer.IsActive && Model.Customer.IsEmailVerified)
+                        {
+                            <span class="badge badge-modern badge-success">Hoạt động</span>
+                        }
+                        else if (!Model.Customer.IsActive)
+                        {
+                            <span class="badge badge-modern badge-danger">Đã khóa</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-modern badge-warning">Chưa xác thực</span>
+                        }
+                    </div>
+                    <div class="col-md-8">
+                        <div class="customer-detail">
+                            <div class="detail-row">
+                                <span class="detail-label"><i class="fas fa-phone me-2"></i>Số điện thoại:</span>
+                                <span class="detail-value">@Model.Customer.Mobile</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label"><i class="fas fa-map-marker-alt me-2"></i>Địa chỉ:</span>
+                                <span class="detail-value">@(string.IsNullOrEmpty(Model.Customer.Address) ? "Chưa cập nhật" : Model.Customer.Address)</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label"><i class="fas fa-calendar me-2"></i>Ngày tham gia:</span>
+                                <span class="detail-value">@Model.Customer.CreatedDate.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label"><i class="fas fa-clock me-2"></i>Lần đăng nhập cuối:</span>
+                                <span class="detail-value">@(Model.Customer.LastLoginDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa đăng nhập")</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label"><i class="fas fa-shopping-bag me-2"></i>Tổng đơn hàng:</span>
+                                <span class="detail-value"><strong>@Model.TotalOrders</strong> đơn hàng</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label"><i class="fas fa-money-bill-wave me-2"></i>Tổng chi tiêu:</span>
+                                <span class="detail-value"><strong>@Model.TotalSpent.ToString("N0")đ</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.RecentOrders.Any())
+                {
+                    <hr class="my-4">
+                    <div class="order-history">
+                        <h6 class="mb-3">
+                            <i class="fas fa-history me-2"></i>
+                            Lịch sử đơn hàng gần đây
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Trạng thái</th>
+                                        <th>Tổng tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td><strong>@order.OrderNo</strong></td>
+                                            <td>@order.OrderDate.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @if (order.Status == "Completed")
+                                                {
+                                                    <span class="badge badge-modern badge-success">Hoàn thành</span>
+                                                }
+                                                else if (order.Status == "Shipping")
+                                                {
+                                                    <span class="badge badge-modern badge-warning">Đang giao</span>
+                                                }
+                                                else if (order.Status == "Pending")
+                                                {
+                                                    <span class="badge badge-modern badge-primary">Chờ xử lý</span>
+                                                }
+                                                else if (order.IsCancel)
+                                                {
+                                                    <span class="badge badge-modern badge-danger">Đã hủy</span>
+                                                }
+                                            </td>
+                                            <td><strong>@((order.OrderDetails.Sum(od => od.Total) ?? 0).ToString("N0"))đ</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <hr class="my-4">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                        <p>Khách hàng chưa có đơn hàng nào</p>
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Đóng
+                </button>
+                <button type="button" class="btn btn-modern btn-primary-modern" onclick="editCustomer(@Model.Customer.User_id)">
+                    <i class="fas fa-edit me-1"></i>Chỉnh sửa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

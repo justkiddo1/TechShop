@@ -1,0 +1,13 @@
+﻿input[type="submit"] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    color: #fff !important;
+    background-color: #007bff !important; 
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+}
+
+    input[type="submit"]:hover {
+        background-color: #0056b3 !important;
+    }

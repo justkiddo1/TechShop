@@ -1,0 +1,373 @@
+﻿@model IEnumerable<TechShop_Website.Models.Entities.Warehouse>
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/Warehouse_Management_Style.css" rel="stylesheet"/>
+
+<div class="warehouse-dashboard">
+    <!-- Header Section -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <h1 class="page-title">
+                <i class="fas fa-warehouse"></i>
+                Quản lý Tồn kho
+            </h1>
+            <p class="page-subtitle">Theo dõi và cập nhật tồn kho sản phẩm</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary btn-lg" onclick="openStockAdjustment()">
+                <i class="fas fa-plus"></i>
+                Điều chỉnh tồn kho
+            </button>
+            @*<button class="btn btn-secondary btn-lg" onclick="openBulkUpdate()">
+                <i class="fas fa-upload"></i>
+                Cập nhật hàng loạt
+            </button>*@
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon bg-primary">
+                <i class="fas fa-boxes"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">@ViewBag.TotalProducts</h3>
+                <p class="stat-label">Sản phẩm trong kho</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">@ViewBag.GoodStockCount</h3>
+                <p class="stat-label">Tồn kho tốt</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">@ViewBag.LowStockCount</h3>
+                <p class="stat-label">Sắp hết hàng</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon bg-danger">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3 class="stat-number">@ViewBag.OutOfStockCount</h3>
+                <p class="stat-label">Hết hàng</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="filter-section">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="productSearch" placeholder="Tìm kiếm sản phẩm...">
+        </div>
+        <div class="filter-controls">
+            <select id="stockFilter" class="form-select">
+                <option value="all">Tất cả sản phẩm</option>
+                <option value="in-stock">Còn hàng</option>
+                <option value="low-stock">Sắp hết hàng</option>
+                <option value="out-of-stock">Hết hàng</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Stock Overview Table -->
+    <div class="table-container">
+        <div class="table-header">
+            <h3>Tổng quan tồn kho</h3>
+            <button class="btn btn-outline-primary" onclick="refreshStock()">
+                <i class="fas fa-sync-alt"></i>
+                Làm mới
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="modern-table" id="stockTable">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Tồn kho hiện tại</th>
+                        <th>Trạng thái</th>
+                        <th>Cập nhật cuối</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (dynamic item in ViewBag.ProductStock)
+                    {
+                        <tr class="stock-row" data-product-id="@item.ProductId">
+                            <td>
+                                <div class="product-info">
+                                    <div class="product-name">@item.ProductName</div>
+                                    <div class="product-id">ID: @item.ProductId</div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="stock-quantity" data-quantity="@item.TotalStock">
+                                    <span class="quantity-number">@item.TotalStock</span>
+                                    <span class="quantity-unit">sản phẩm</span>
+                                </div>
+                            </td>
+                            <td>
+                                @if (item.TotalStock <= 0)
+                                {
+                                    <span class="status-badge status-danger">
+                                        <i class="fas fa-times-circle"></i>
+                                        Hết hàng
+                                    </span>
+                                }
+                                else if (item.TotalStock <= 10)
+                                {
+                                    <span class="status-badge status-warning">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        Sắp hết
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-success">
+                                        <i class="fas fa-check-circle"></i>
+                                        Còn hàng
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <div class="update-info">
+                                    @if (item.LastUpdate != null)
+                                    {
+                                        <div class="update-datetime">
+                                            @item.LastUpdate.ToString("dd/MM/yyyy HH:mm:ss")
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa có hoạt động</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    @*<button class="btn btn-sm btn-outline-primary" onclick="quickAdjust(@item.ProductId)" title="Điều chỉnh nhanh">
+                                        <i class="fas fa-edit"></i>
+                                    </button>*@
+                                    <button class="btn btn-sm btn-outline-info" onclick="viewHistory(@item.ProductId)" title="Xem lịch sử">
+                                        <i class="fas fa-history"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="activities-section">
+        <h3>Hoạt động gần đây</h3>
+        <div class="activity-list">
+            @foreach (var warehouse in Model.Take(10))
+            {
+                <div class="activity-item">
+                    <div class="activity-icon @(warehouse.Quantity > 0 ? "bg-success" : "bg-danger")">
+                        <i class="fas @(warehouse.Quantity > 0 ? "fa-arrow-up" : "fa-arrow-down")"></i>
+                    </div>
+                    <div class="activity-content">
+                        <div class="activity-title">
+                            @(warehouse.Quantity > 0 ? "Nhập kho" : "Xuất kho")
+                            <strong>@Math.Abs(warehouse.Quantity ?? 0)</strong>
+                            @warehouse.Product.ProductName
+                        </div>
+                        <div class="activity-meta">
+                            <span>@warehouse.UpdateBy</span> •
+                            <span>@warehouse.UpdateDate.ToString("dd/MM/yyyy HH:mm")</span>
+                            @if (!string.IsNullOrEmpty(warehouse.Location))
+                            {
+                                <span> • @warehouse.Location</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Quick Adjustment Modal -->
+<div class="modal fade" id="quickAdjustModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Điều chỉnh tồn kho nhanh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="quickAdjustForm">
+                    <input type="hidden" id="quickProductId" />
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Loại điều chỉnh</label>
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="adjustmentType" id="stockIn" value="in" checked>
+                                <label class="btn btn-outline-success" for="stockIn">
+                                    <i class="fas fa-plus"></i> Nhập kho
+                                </label>
+                                <input type="radio" class="btn-check" name="adjustmentType" id="stockOut" value="out">
+                                <label class="btn btn-outline-danger" for="stockOut">
+                                    <i class="fas fa-minus"></i> Xuất kho
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="quickQuantity" class="form-label">Số lượng</label>
+                            <input type="number" class="form-control" id="quickQuantity" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <label for="quickLocation" class="form-label">Vị trí</label>
+                            <input type="text" class="form-control" id="quickLocation" value="Kho chính">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="quickNotes" class="form-label">Ghi chú</label>
+                            <input type="text" class="form-control" id="quickNotes">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitQuickAdjust()">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+// JavaScript Functions
+function openStockAdjustment() {
+    window.location.href = '@Url.Action("StockAdjustment", "Warehouse")';
+}
+
+function openBulkUpdate() {
+    // Implement bulk update modal or redirect
+    alert('Tính năng cập nhật hàng loạt sẽ được phát triển');
+}
+
+function quickAdjust(productId) {
+    $('#quickProductId').val(productId);
+
+    // Get current stock
+    $.get('@Url.Action("GetCurrentStock", "Warehouse")', { productId: productId })
+        .done(function(data) {
+            if (data.success) {
+                $('#quickAdjustModal .modal-title').text('Điều chỉnh: ' + data.productName);
+                $('#quickAdjustModal').modal('show');
+            }
+        });
+}
+
+function submitQuickAdjust() {
+    const productId = $('#quickProductId').val();
+    const quantity = $('#quickQuantity').val();
+    const adjustmentType = $('input[name="adjustmentType"]:checked').val();
+    const location = $('#quickLocation').val();
+    const notes = $('#quickNotes').val();
+
+    if (!quantity || quantity <= 0) {
+        alert('Vui lòng nhập số lượng hợp lệ');
+        return;
+    }
+
+    const formData = {
+        ProductId: productId,
+        UserId: 1, // Get from current user session
+        Quantity: parseInt(quantity),
+        AdjustmentType: adjustmentType,
+        Location: location,
+        Notes: notes
+    };
+
+    $.post('@Url.Action("StockAdjustment", "Warehouse")', formData)
+        .done(function(response) {
+            $('#quickAdjustModal').modal('hide');
+            location.reload();
+        })
+        .fail(function() {
+            alert('Có lỗi xảy ra, vui lòng thử lại');
+        });
+}
+
+function viewHistory(productId) {
+    window.location.href = '@Url.Action("StockHistory", "Warehouse",new {productId = "__pid__" })'.replace("__pid__",productId);
+}
+
+function refreshStock() {
+    location.reload();
+}
+
+// Search and Filter Functions
+$(document).ready(function() {
+    // Product search
+    $('#productSearch').on('input', function() {
+        const searchTerm = $(this).val().toLowerCase();
+        filterTable();
+    });
+
+    // Stock filter
+    $('#stockFilter').on('change', function() {
+        filterTable();
+    });
+
+    function filterTable() {
+        const searchTerm = $('#productSearch').val().toLowerCase();
+        const stockFilter = $('#stockFilter').val();
+
+        $('#stockTable tbody tr').each(function() {
+            const row = $(this);
+            const productName = row.find('.product-name').text().toLowerCase();
+            const stockQuantity = parseInt(row.find('[data-quantity]').attr('data-quantity'));
+
+            let showRow = true;
+
+            // Search filter
+            if (searchTerm && !productName.includes(searchTerm)) {
+                showRow = false;
+            }
+
+            // Stock filter
+            if (stockFilter !== 'all') {
+                switch (stockFilter) {
+                    case 'in-stock':
+                        if (stockQuantity <= 10) showRow = false;
+                        break;
+                    case 'low-stock':
+                        if (stockQuantity > 10 || stockQuantity <= 0) showRow = false;
+                        break;
+                    case 'out-of-stock':
+                        if (stockQuantity > 0) showRow = false;
+                        break;
+                }
+            }
+
+            row.toggle(showRow);
+        });
+    }
+});
+
+</script>
+

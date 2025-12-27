@@ -1,0 +1,192 @@
+﻿/* CSS cho TechShop Categories Layout */
+
+/* Container chính */
+.categories-area {
+    padding: 40px 0;
+}
+
+/* Cải thiện layout cho categories */
+.categories-img {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 30px;
+}
+
+    /* Hover effect cho categories */
+    .categories-img:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Hình ảnh trong categories */
+    .categories-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+        display: block;
+    }
+
+    /* Zoom effect khi hover */
+    .categories-img:hover img {
+        transform: scale(1.05);
+    }
+
+/* Content overlay */
+.categories-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+    /* Tiêu đề categories */
+    .categories-content h3 {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Số lượng items */
+    .categories-content h4 {
+        font-size: 0.8rem;
+        color: #ff6b6b;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+/* Điều chỉnh chiều cao cho các categories */
+.cat-1 .categories-img {
+    height: 500px;
+}
+
+.cat-3 .categories-img {
+    height: 240px;
+}
+
+.cat-4 .categories-img {
+    height: 240px;
+}
+
+.cat-5 .categories-img {
+    height: 230px;
+}
+
+.cat-6 .categories-img {
+    height: 230px;
+}
+
+/* Animation cho loading */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.categories-img {
+    animation: fadeIn 0.6s ease-out;
+}
+
+/* Stagger animation delay */
+.cat-1 .categories-img {
+    animation-delay: 0.1s;
+}
+
+.cat-3 .categories-img {
+    animation-delay: 0.2s;
+}
+
+.cat-4 .categories-img {
+    animation-delay: 0.3s;
+}
+
+.cat-5 .categories-img {
+    animation-delay: 0.4s;
+}
+
+.cat-6 .categories-img {
+    animation-delay: 0.5s;
+}
+
+/* Responsive design cho tablet */
+@media (max-width: 1024px) {
+    .cat-1 .categories-img,
+    .cat-3 .categories-img,
+    .cat-4 .categories-img,
+    .cat-5 .categories-img,
+    .cat-6 .categories-img {
+        height: 300px;
+    }
+
+    .categories-content {
+        padding: 12px 15px;
+    }
+
+        .categories-content h3 {
+            font-size: 1.1rem;
+        }
+
+        .categories-content h4 {
+            font-size: 0.7rem;
+        }
+}
+
+/* Responsive design cho mobile */
+@media (max-width: 768px) {
+    .cat-1 .categories-img,
+    .cat-3 .categories-img,
+    .cat-4 .categories-img,
+    .cat-5 .categories-img,
+    .cat-6 .categories-img {
+        height: 250px;
+    }
+
+    .categories-content {
+        padding: 10px 12px;
+    }
+
+        .categories-content h3 {
+            font-size: 1rem;
+        }
+
+        .categories-content h4 {
+            font-size: 0.6rem;
+        }
+}
+
+/* Custom Bootstrap columns */
+.col-custom {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+/* Link styling */
+.categories-img a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+    /* Hover effect cho links */
+    .categories-img a:hover {
+        text-decoration: none;
+    }

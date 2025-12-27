@@ -1,0 +1,25 @@
+﻿.product-price h3 {
+    font-weight: bold;
+    font-size: 2rem;
+}
+
+.rating .fa-star {
+    font-size: 1.1rem;
+}
+
+.review-item {
+    background-color: #f8f9fa;
+}
+
+    .review-item:hover {
+        background-color: #e9ecef;
+    }
+
+.product-description p {
+    line-height: 1.6;
+    text-align: justify;
+}
+
+.add-to-cart-form input[type="number"] {
+    text-align: center;
+}

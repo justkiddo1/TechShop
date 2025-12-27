@@ -1,0 +1,480 @@
+﻿@using System.IO
+@model TechShop_Website.Models.ViewModels.ProductViewModel
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/Product_Management_Style.css" rel="stylesheet" />
+
+@section Breadcrumb {
+    <h4 class="page-title">Quản lý sản phẩm</h4>
+    <nav class="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+            <li class="breadcrumb-item active">Sản phẩm</li>
+        </ol>
+    </nav>
+}
+
+<div class="container mt-4 main-content">
+
+    <!-- Thông báo -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    }
+
+    <!-- Form thêm / cập nhật sản phẩm -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            @if (Model.Form.ProductId == 0)
+            {
+                <h5>Thêm sản phẩm mới</h5>
+            }
+            else
+            {
+                <h5>Cập nhật sản phẩm: @Model.Form.ProductName</h5>
+            }
+        </div>
+        <div class="card-body">
+            @using (Html.BeginForm("AddOrUpdate", "Product", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.Form.ProductId)
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Form.ProductName)
+                            @Html.TextBoxFor(m => m.Form.ProductName, new { @class = "form-control", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Form.ProductName, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Form.Price)
+                            @Html.TextBoxFor(m => m.Form.Price, new { @class = "form-control", type = "number", step = "0.01", min = "0.01", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Form.Price, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Form.Quantity, "Số lượng tồn thực tế")
+                            @Html.TextBoxFor(m => m.Form.Quantity, new { @class = "form-control", @readonly = "readonly", style = "background-color: #f8f9fa;" })
+                            <small class="form-text text-muted">Số lượng tồn kho thực tế được quản lý qua kho.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Form.BrandId)
+                            @Html.DropDownListFor(m => m.Form.BrandId,
+                                new SelectList(Model.Brands, "Brand_Id", "Name", Model.Form.BrandId),
+                                "-- Chọn hãng sản phẩm --",
+                                new { @class = "form-control", id = "BrandId", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Form.BrandId, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Form.CategoryId)
+                            @Html.DropDownListFor(m => m.Form.CategoryId,
+                                (Model.Categories != null && Model.Categories.Any())
+                                    ? new SelectList(Model.Categories, "CategoryId", "CategoryName", Model.Form.CategoryId)
+                                    : Enumerable.Empty<SelectListItem>(),
+                                (Model.Form.BrandId.HasValue && Model.Form.BrandId.Value > 0) ? "-- Chọn danh mục --" : "-- Vui lòng chọn hãng sản phẩm trước --",
+                                new { @class = "form-control", id = "CategoryId", required = "required" })
+                            @Html.ValidationMessageFor(m => m.Form.CategoryId, "", new { @class = "text-danger" })
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Form.Description)
+                    @Html.TextAreaFor(m => m.Form.Description, new { @class = "form-control", rows = 3, placeholder = "Nhập mô tả sản phẩm (tùy chọn)" })
+                    @Html.ValidationMessageFor(m => m.Form.Description, "", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    @Html.Label("Ảnh sản phẩm")
+                    <div class="custom-file">
+                        <input type="file" name="ImageFiles" multiple class="custom-file-input" id="imageFiles" accept="image/*" />
+                        <label class="custom-file-label" for="imageFiles">Chọn ảnh sản phẩm...</label>
+                    </div>
+                    <small class="form-text text-muted">Chọn nhiều ảnh, ảnh đầu tiên sẽ là ảnh chính.</small>
+                </div>
+
+                if (Model.Form.ExistingImages != null && Model.Form.ExistingImages.Any())
+                {
+                    <div class="form-group">
+                        <label>Ảnh hiện tại:</label>
+                        <div class="row">
+                            @foreach (var image in Model.Form.ExistingImages)
+                            {
+                                <div class="col-md-3 mb-2">
+                                    <div class="card">
+                                        <img src="@Url.Content(image.ImageUrl)" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Product Image" />
+                                        <div class="card-body p-2">
+                                            @if (image.DefaultImage.GetValueOrDefault())
+                                            {
+                                                <span class="badge badge-primary">Ảnh chính</span>
+                                            }
+                                            <div class="text-muted small">@System.IO.Path.GetFileName(image.ImageUrl)</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <small class="text-warning">Chọn ảnh mới sẽ thay thế tất cả ảnh hiện tại.</small>
+                    </div>
+                }
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> @(Model.Form.ProductId == 0 ? "Thêm sản phẩm" : "Cập nhật")
+                    </button>
+                    <a href="@Url.Action("Index", "Product")" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Filter và Search -->
+    <div class="card mb-4">
+        <div class="card-body">
+            @using (Html.BeginForm("Index", "Product", FormMethod.Get, new { @class = "form-inline" }))
+            {
+                <div class="form-group mr-3">
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Tìm kiếm sản phẩm..." />
+                </div>
+                <div class="form-group mr-3">
+                    @Html.DropDownList("brandFilter",
+                        new SelectList(Model.Brands, "Brand_Id", "Name", ViewBag.BrandFilter),
+                        "-- Tất cả thương hiệu --",
+                        new { @class = "form-control" })
+                </div>
+                <button type="submit" class="btn btn-primary mr-2">
+                    <i class="fas fa-search"></i> Tìm kiếm
+                </button>
+                <a href="@Url.Action("Index", "Product")" class="btn btn-secondary">
+                    <i class="fas fa-refresh"></i> Làm mới
+                </a>
+            }
+        </div>
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    <div class="card">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Danh sách sản phẩm</h5>
+            <small>Tổng: @ViewBag.TotalItems sản phẩm</small>
+        </div>
+        <div class="card-body">
+            @if (Model.Products != null && Model.Products.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th style="width: 200px;">Tên sản phẩm</th>
+                                <th style="width: 100px;">Giá</th>
+                                <th style="width: 80px;">Số lượng</th>
+                                <th style="width: 120px;">Danh mục</th>
+                                <th style="width: 120px;">Thương hiệu</th>
+                                <th>Mô tả</th>
+                                <th style="width: 100px;">Hình ảnh</th>
+                                <th style="width: 200px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.Products)
+                            {
+                                <tr id="product-row-@product.ProductId">
+                                    <td>
+                                        <strong>@product.ProductName</strong>
+                                        <br><small class="text-muted">ID: @product.ProductId</small>
+                                    </td>
+                                    <td class="text-right">
+                                        <strong>@product.Price.ToString("N0") đ</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @(product.Quantity > 0 ? "badge-success" : "badge-danger")">
+                                            @product.Quantity
+                                        </span>
+                                    </td>
+                                    <td>@(product.Category != null ? product.Category.CategoryName : "N/A")</td>
+                                    <td>@(product.Brand != null ? product.Brand.Name : "N/A")</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(product.Description))
+                                        {
+                                            if (product.Description.Length > 50)
+                                            {
+                                                <span title="@product.Description">@product.Description.Substring(0, 50)...</span>
+                                            }
+                                            else
+                                            {
+                                                <span>@product.Description</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Không có mô tả</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (product.ProductImages != null && product.ProductImages.Any())
+                                        {
+                                            var primaryImage = product.ProductImages.FirstOrDefault(pi => pi.DefaultImage.GetValueOrDefault()) ?? product.ProductImages.FirstOrDefault();
+                                            if (primaryImage != null)
+                                            {
+                                                <img src="@Url.Content(primaryImage.ImageUrl)" alt="Ảnh sản phẩm"
+                                                     style="width:60px;height:60px;object-fit:cover;border-radius:4px;"
+                                                     data-toggle="tooltip" title="@Path.GetFileName(primaryImage.ImageUrl)" />
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="text-muted small">
+                                                <i class="fas fa-image"></i><br>Không có ảnh
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group-vertical btn-group-sm" role="group">
+                                            <a href="@Url.Action("Edit", "Product", new { id = product.ProductId })"
+                                               class="btn btn-warning btn-sm mb-1" title="Sửa sản phẩm">
+                                                <i class="fas fa-edit"></i> Sửa
+                                            </a>
+                                            <button type="button" class="btn btn-danger btn-sm mb-1"
+                                                    onclick="deleteProduct(@product.ProductId, '@product.ProductName')"
+                                                    title="Xóa sản phẩm">
+                                                <i class="fas fa-trash"></i> Xóa
+                                            </button>
+                                            <a href="@Url.Action("StockAdjustment", "Warehouse", new { productId = product.ProductId })"
+                                               class="btn btn-info btn-sm" title="Cập nhật tồn kho">
+                                                <i class="fas fa-warehouse"></i> Kho
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Phân trang -->
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div>
+                        Hiển thị @((ViewBag.CurrentPage - 1) * ViewBag.PageSize + 1) -
+                        @(Math.Min(ViewBag.CurrentPage * ViewBag.PageSize, ViewBag.TotalItems))
+                        trong tổng số @ViewBag.TotalItems sản phẩm
+                    </div>
+                    <nav>
+                        <ul class="pagination pagination-sm mb-0">
+                            @if (ViewBag.CurrentPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = 1, search = ViewBag.Search, brandFilter = ViewBag.BrandFilter })">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, search = ViewBag.Search, brandFilter = ViewBag.BrandFilter })">
+                                        <i class="fas fa-angle-left"></i>
+                                    </a>
+                                </li>
+                            }
+
+                            @{
+                                int currentPage = ViewBag.CurrentPage;
+                                int totalPages = ViewBag.TotalPages;
+                                int startPage = Math.Max(1, currentPage - 2);
+                                int endPage = Math.Min(totalPages, currentPage + 2);
+                            }
+
+                            @for (int i = startPage; i <= endPage; i++)
+                            {
+                                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = i, search = ViewBag.Search, brandFilter = ViewBag.BrandFilter })">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, search = ViewBag.Search, brandFilter = ViewBag.BrandFilter })">
+                                        <i class="fas fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = ViewBag.TotalPages, search = ViewBag.Search, brandFilter = ViewBag.BrandFilter })">
+                                        <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Không có sản phẩm nào</h5>
+                    <p class="text-muted">@(string.IsNullOrEmpty(ViewBag.Search as string) ? "Hãy thêm sản phẩm đầu tiên." : "Không tìm thấy sản phẩm phù hợp với từ khóa tìm kiếm.")</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Khởi tạo tooltips
+            $('[data-toggle="tooltip"]').tooltip();
+
+            // Xử lý tên file khi chọn ảnh
+            $('#imageFiles').on('change', function() {
+                var files = this.files;
+                var label = $(this).next('.custom-file-label');
+                if (files.length === 0) {
+                    label.text('Chọn ảnh sản phẩm...');
+                } else if (files.length === 1) {
+                    label.text(files[0].name);
+                } else {
+                    label.text(files.length + ' ảnh đã được chọn');
+                }
+            });
+
+            // Tải lại danh sách danh mục khi Edit
+            var initialBrandId = $("#BrandId").val();
+            var initialCategoryId = @(Model.Form.CategoryId?.ToString() ?? "null");
+
+            if (initialBrandId) {
+                loadCategories(initialBrandId, initialCategoryId);
+            }
+
+            // Khi thay đổi thương hiệu
+            $("#BrandId").change(function () {
+                var brandId = $(this).val();
+                loadCategories(brandId);
+            });
+
+            function loadCategories(brandId, selectedCategoryId = null) {
+                var categoryDropdown = $("#CategoryId");
+
+                if (!brandId) {
+                    categoryDropdown.empty()
+                        .append($('<option></option>').val('').text('-- Vui lòng chọn thương hiệu trước --'))
+                        .prop('disabled', true);
+                    return;
+                }
+
+                categoryDropdown.prop('disabled', true)
+                    .empty()
+                    .append($('<option></option>').val('').text('Đang tải danh mục...'));
+
+                $.getJSON('@Url.Action("GetCategoriesByBrand", "Product")', { brandId: brandId })
+                    .done(function (data) {
+                        categoryDropdown.empty()
+                            .append($('<option></option>').val("").text("-- Chọn danh mục --"))
+                            .prop('disabled', false);
+
+                        if (data && data.length > 0) {
+                            $.each(data, function (i, category) {
+                                categoryDropdown.append($('<option></option>')
+                                    .val(category.CategoryId)
+                                    .text(category.CategoryName));
+                            });
+
+                            // Chọn category nếu có
+                            if (selectedCategoryId) {
+                                categoryDropdown.val(selectedCategoryId);
+                            }
+                        } else {
+                            categoryDropdown.append($('<option></option>').val('').text('Không có danh mục nào'));
+                        }
+                    })
+                    .fail(function (xhr, status, error) {
+                        console.error("Lỗi khi tải danh mục:", error);
+                        categoryDropdown.empty()
+                            .append($('<option></option>').val('').text('Lỗi khi tải danh mục'))
+                            .prop('disabled', false);
+                    });
+            }
+
+            // Tự động ẩn thông báo sau 5 giây
+            setTimeout(function() {
+                $('.alert').fadeOut('slow');
+            }, 5000);
+        });
+
+        // Hàm xóa sản phẩm với AJAX
+        function deleteProduct(productId, productName) {
+            if (confirm('Bạn có chắc chắn muốn xóa sản phẩm "' + productName + '" không?\nHành động này không thể hoàn tác.')) {
+                $.ajax({
+                    url: '@Url.Action("Delete", "Product")',
+                    type: 'POST',
+                    data: {
+                        id: productId,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Hiển thị thông báo thành công
+                            showAlert('success', response.message);
+                            // Xóa dòng khỏi table
+                            $('#product-row-' + productId).fadeOut('slow', function() {
+                                $(this).remove();
+                                // Kiểm tra nếu không còn sản phẩm nào
+                                if ($('tbody tr').length === 0) {
+                                    location.reload();
+                                }
+                            });
+                        } else {
+                            showAlert('danger', response.message);
+                        }
+                    },
+                    error: function() {
+                        showAlert('danger', 'Có lỗi xảy ra khi xóa sản phẩm.');
+                    }
+                });
+            }
+        }
+
+        // Hàm hiển thị thông báo
+        function showAlert(type, message) {
+            var alertHtml = '<div class="alert alert-' + type + ' alert-dismissible fade show">' +
+                           message +
+                           '<button type="button" class="close" data-dismiss="alert">&times;</button>' +
+                           '</div>';
+            $('.main-content').prepend(alertHtml);
+
+            // Tự động ẩn sau 5 giây
+            setTimeout(function() {
+                $('.alert').first().fadeOut('slow');
+            }, 5000);
+        }
+    </script>
+}

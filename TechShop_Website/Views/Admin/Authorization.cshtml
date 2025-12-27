@@ -1,0 +1,135 @@
+﻿@model List<TechShop_Website.Models.Entities.User>
+@{
+    ViewBag.Title = "Authorization";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+@using TechShop_Website.Models.Entities
+
+<link href="~/Admin_Template/User_List.css" rel="stylesheet" />
+
+<div class="main-content-wrapper" style="margin-left: 250px; padding: 80px 30px 30px 30px;">
+    @* Thông báo thành công *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div id="success-alert" class="alert alert-success mt-3">
+            <strong>Thành công!</strong> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="card-title mb-0">Danh sách người quản lý hệ thống</h4>
+                <a href="@Url.Action("CreateUser", "Admin")" class="btn btn-primary">
+                    <i class="fas fa-plus-circle"></i> Thêm mới 
+                </a>
+            </div>
+            <hr />
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tên đăng nhập</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Ngày tạo</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Count > 0)
+                        {
+                            foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td>@user.UserName</td>
+                                    <td>@user.Email</td>
+                                    <td>@user.Mobile</td>
+                                    <td>@(user.Role?.RoleName ?? user.RoleId.ToString())</td>
+                                    <td>
+                                        <span class="badge badge-@(user.IsActive ? "success" : "danger")">
+                                            @(user.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>@user.CreatedDate.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <a href="@Url.Action("UpdateRoleView", "Admin", new { userId = user.User_id })" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i> Sửa vai trò
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="7" class="text-center">No users found.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="roleModal" tabindex="-1" role="dialog" aria-labelledby="roleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="roleModalLabel">Cập nhật quyền người dùng</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="updateRoleForm" action="@Url.Action("UpdateUserRole", "Admin")" method="post">
+                    <input type="hidden" name="User_id" id="modalUserId" />
+                    <div class="form-group">
+                        <label for="modalUsername">Username</label>
+                        <input type="text" class="form-control" id="modalUsername" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label for="modalRoleId">Phân quyền</label>
+                        <select name="RoleId" id="modalRoleId" class="form-control">
+                            <option value="1">Admin</option>
+                            <option value="3">Employee</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-primary" form="updateRoleForm">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Tự động ẩn thông báo thành công sau 5 giây
+            $("#success-alert").fadeTo(5000, 500).slideUp(500, function () {
+                $(this).remove();
+            });
+
+            // Gắn sự kiện click vào nút "Edit Role"
+            $('.btn-edit-role').on('click', function () {
+                var userId = $(this).data('userid');
+                var userName = $(this).data('username');
+                var roleId = $(this).data('roleid');
+
+                // Điền thông tin vào modal
+                $('#modalUserId').val(userId);
+                $('#modalUsername').val(userName);
+                $('#modalRoleId').val(roleId);
+
+                // Mở modal
+                $('#roleModal').modal('show');
+            });
+        });
+    </script>
+}

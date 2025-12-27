@@ -1,0 +1,159 @@
+﻿@model TechShop_Website.Models.Entities.User
+
+@{
+    ViewBag.Title = "AddCustomer";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<div class="modal fade" id="addCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Thêm Khách Hàng Mới
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addCustomerForm" method="post" action="@Url.Action("Create", "Customer")">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Họ tên -->
+                        <div class="col-md-12 mb-3">
+                            <label for="Name" class="form-label">
+                                <i class="fas fa-user me-1"></i>Họ và tên <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="Name" class="form-control" placeholder="Nhập họ và tên" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-12 mb-3">
+                            <label for="Email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>Email <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" name="Email" class="form-control" placeholder="Nhập email" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="col-md-12 mb-3">
+                            <label for="Mobile" class="form-label">
+                                <i class="fas fa-phone me-1"></i>Số điện thoại <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="Mobile" class="form-control" placeholder="Nhập số điện thoại" required />
+                            <div class="invalid-feedback"></div>
+                        </div>
+
+                        <!-- Mật khẩu -->
+                        <div class="col-md-12 mb-3">
+                            <label for="Password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>Mật khẩu <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="password" name="Password" class="form-control" placeholder="Nhập mật khẩu" required />
+                                <button type="button" class="btn btn-outline-secondary toggle-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-1"></i>Lưu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        window.addCustomerInit = function () {
+            $(document).on("click", ".toggle-password", function () {
+                var input = $(this).siblings("input");
+                var icon = $(this).find("i");
+                if (input.attr("type") === "password") {
+                    input.attr("type", "text");
+                    icon.removeClass("fa-eye").addClass("fa-eye-slash");
+                } else {
+                    input.attr("type", "password");
+                    icon.removeClass("fa-eye-slash").addClass("fa-eye");
+                }
+            });
+
+            $("#addCustomerForm").on("submit", function (e) {
+                e.preventDefault();
+
+                var isValid = true;
+                var form = $(this);
+
+                form.find(".is-invalid").removeClass("is-invalid");
+                form.find(".invalid-feedback").hide();
+
+                var name = form.find("input[name='Name']").val().trim();
+                if (name.length < 2) {
+                    form.find("input[name='Name']").addClass("is-invalid");
+                    form.find("input[name='Name']").next(".invalid-feedback").text("Tên phải có ít nhất 2 ký tự").show();
+                    isValid = false;
+                }
+
+                var email = form.find("input[name='Email']").val().trim();
+                var atSymbol = String.fromCharCode(64);
+                var atPos = email.indexOf(atSymbol);
+                var dotPos = email.indexOf(".");
+                if (atPos === -1 || dotPos === -1 || email.length < 5) {
+                    form.find("input[name='Email']").addClass("is-invalid");
+                    form.find("input[name='Email']").next(".invalid-feedback").text("Email không hợp lệ").show();
+                    isValid = false;
+                }
+
+                var mobile = form.find("input[name='Mobile']").val().trim();
+                if (mobile.length < 10 || mobile.length > 11 || isNaN(mobile)) {
+                    form.find("input[name='Mobile']").addClass("is-invalid");
+                    form.find("input[name='Mobile']").next(".invalid-feedback").text("Số điện thoại phải có 10-11 chữ số").show();
+                    isValid = false;
+                }
+
+                var password = form.find("input[name='Password']").val();
+                if (password.length < 6) {
+                    form.find("input[name='Password']").addClass("is-invalid");
+                    form.find("input[name='Password']").closest(".input-group").next(".invalid-feedback").text("Mật khẩu phải có ít nhất 6 ký tự").show();
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    var originalHtml = form.find("button[type='submit']").html();
+                    form.find("button[type='submit']").html("<i class='fas fa-spinner fa-spin me-1'></i>Đang xử lý...").prop("disabled", true);
+
+                    $.post(form.attr("action"), form.serialize())
+                        .done(function (response) {
+                            if (response.success) {
+                                $("#addCustomerModal").modal("hide");
+                                showNotification(response.message, "success");
+                                setTimeout(function () { location.reload(); }, 1500);
+                            } else {
+                                showNotification(response.message, "error");
+                            }
+                        })
+                        .fail(function () {
+                            showNotification("Có lỗi xảy ra khi thêm khách hàng!", "error");
+                        })
+                        .always(function () {
+                            form.find("button[type='submit']").html(originalHtml).prop("disabled", false);
+                        });
+                }
+            });
+        };
+
+        $(document).ready(function () {
+            window.addCustomerInit();
+        });
+    </script>
+}

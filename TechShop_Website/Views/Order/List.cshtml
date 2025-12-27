@@ -1,0 +1,582 @@
+﻿@model List<TechShop_Website.Models.ViewModels.OrderListViewModel>
+@{
+    ViewBag.Title = "Danh sách đơn hàng";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/OrderListStyle.css" rel="stylesheet" />
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<!-- Main content area -->
+<div class="main-content">
+    <!-- Page Header -->
+    <div class="page-header fade-in">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="fas fa-list-alt me-3"></i>
+                    Danh Sách Đơn Hàng
+                </h1>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#" class="text-white-50">Dashboard</a></li>
+                        <li class="breadcrumb-item active">Đơn hàng</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-light btn-sm" onclick="refreshData()">
+                    <i class="fas fa-sync-alt me-2"></i>Làm mới
+                </button>
+                <button class="btn btn-light btn-sm" onclick="exportToExcel()">
+                    <i class="fas fa-file-excel me-2"></i>Xuất Excel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Tabs -->
+    <div class="status-tabs fade-in">
+        <ul class="nav nav-tabs" id="statusTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(ViewBag.Status == "all" || string.IsNullOrEmpty(ViewBag.Status) ? "active" : "")"
+                        id="all-tab" data-bs-toggle="tab" data-status="all" type="button" role="tab">
+                    <i class="fas fa-list me-2"></i>Tất cả
+                    <span class="status-count all" id="countAll">@ViewBag.TotalOrders</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(ViewBag.Status == "pending" ? "active" : "")"
+                        id="pending-tab" data-bs-toggle="tab" data-status="pending" type="button" role="tab">
+                    <i class="fas fa-clock me-2"></i>Chờ xử lý
+                    <span class="status-count pending" id="countPending">@ViewBag.PendingOrders</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(ViewBag.Status == "processing" ? "active" : "")"
+                        id="processing-tab" data-bs-toggle="tab" data-status="processing" type="button" role="tab">
+                    <i class="fas fa-cog me-2"></i>Đang xử lý
+                    <span class="status-count processing" id="countProcessing">@ViewBag.ProcessingOrders</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(ViewBag.Status == "shipping" ? "active" : "")"
+                        id="shipping-tab" data-bs-toggle="tab" data-status="shipping" type="button" role="tab">
+                    <i class="fas fa-truck me-2"></i>Đang giao
+                    <span class="status-count shipping" id="countShipping">@ViewBag.ShippingOrders</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(ViewBag.Status == "completed" ? "active" : "")"
+                        id="completed-tab" data-bs-toggle="tab" data-status="completed" type="button" role="tab">
+                    <i class="fas fa-check-circle me-2"></i>Hoàn thành
+                    <span class="status-count completed" id="countCompleted">@ViewBag.CompletedOrders</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link @(ViewBag.Status == "cancelled" ? "active" : "")"
+                        id="cancelled-tab" data-bs-toggle="tab" data-status="cancelled" type="button" role="tab">
+                    <i class="fas fa-times-circle me-2"></i>Đã hủy
+                    <span class="status-count cancelled" id="countCancelled">@ViewBag.CancelledOrders</span>
+                </button>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card filter-card fade-in">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-filter me-2"></i>
+                Bộ lọc tìm kiếm
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" id="filterForm" action="@Url.Action("List", "Order")">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="search" class="form-label">Tìm kiếm:</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="search" name="search"
+                                   value="@ViewBag.Search" placeholder="Mã đơn hàng, tên khách hàng, email...">
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="pageSize" class="form-label">Hiển thị:</label>
+                        <select class="form-select" id="pageSize" name="pageSize">
+                            <option value="10" @(ViewBag.PageSize == 10 ? "selected" : "")>10 mục</option>
+                            <option value="25" @(ViewBag.PageSize == 25 ? "selected" : "")>25 mục</option>
+                            <option value="50" @(ViewBag.PageSize == 50 ? "selected" : "")>50 mục</option>
+                            <option value="100" @(ViewBag.PageSize == 100 ? "selected" : "")>100 mục</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="currentStatus" name="status" value="@ViewBag.Status">
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Summary -->
+    <div class="results-summary fade-in">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="text-muted" id="resultsText">
+                    @{
+                        var startItem = ((ViewBag.Page ?? 1) - 1) * (ViewBag.PageSize ?? 10) + 1;
+                        var endItem = Math.Min(startItem + (ViewBag.PageSize ?? 10) - 1, ViewBag.TotalOrders ?? 0);
+                    }
+                    Hiển thị <strong>@startItem</strong> đến <strong>@endItem</strong> trong tổng số <strong>@ViewBag.TotalOrders</strong> đơn hàng
+                </span>
+            </div>
+            <div>
+                <small class="text-muted">
+                    <i class="fas fa-sync-alt"></i>
+                    Cập nhật lúc: <span id="updateTime">@DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders Table Container -->
+    <div class="card table-container fade-in">
+        <div class="card-body p-0">
+            @if (Model != null && Model.Count > 0)
+            {
+                <!-- Orders Table -->
+                <div class="table-responsive" id="ordersTable">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">
+                                    <input type="checkbox" id="selectAll" class="form-check-input">
+                                </th>
+                                <th style="width: 15%;">Mã đơn hàng</th>
+                                <th style="width: 20%;">Khách hàng</th>
+                                <th style="width: 15%;">Ngày đặt</th>
+                                <th style="width: 12%;">Trạng thái</th>
+                                <th style="width: 10%;">Thanh toán</th>
+                                <th style="width: 13%;">Tổng tiền</th>
+                                <th style="width: 10%;" class="text-center">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" class="form-check-input order-checkbox" value="@order.OrderId">
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-primary">@order.OrderNo</div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-boxes me-1"></i>
+                                            @order.ProductCount sản phẩm
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="fw-bold">@order.CustomerName</div>
+                                            <small class="text-muted">
+                                                <i class="fas fa-envelope me-1"></i>@order.CustomerEmail<br>
+                                                <i class="fas fa-phone me-1"></i>@order.CustomerPhone
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</div>
+                                    </td>
+                                    <td>
+                                        @{
+                                            var statusClass = "bg-secondary";
+                                            var statusIcon = "fa-question";
+                                            var statusText = order.Status;
+
+                                            switch (order.Status.ToLower())
+                                            {
+                                                case "pending":
+                                                case "chờ xử lý":
+                                                    statusClass = "bg-warning";
+                                                    statusIcon = "fa-clock";
+                                                    statusText = "Chờ xử lý";
+                                                    break;
+                                                case "processing":
+                                                case "đang xử lý":
+                                                    statusClass = "bg-info";
+                                                    statusIcon = "fa-cog";
+                                                    statusText = "Đang xử lý";
+                                                    break;
+                                                case "shipping":
+                                                case "shipped":
+                                                case "đang giao":
+                                                    statusClass = "bg-primary";
+                                                    statusIcon = "fa-truck";
+                                                    statusText = "Đang giao";
+                                                    break;
+                                                case "completed":
+                                                case "delivered":
+                                                case "hoàn thành":
+                                                case "đã giao":
+                                                    statusClass = "bg-success";
+                                                    statusIcon = "fa-check-circle";
+                                                    statusText = "Hoàn thành";
+                                                    break;
+                                                case "cancelled":
+                                                case "đã hủy":
+                                                    statusClass = "bg-danger";
+                                                    statusIcon = "fa-times-circle";
+                                                    statusText = "Đã hủy";
+                                                    break;
+                                            }
+                                        }
+                                        <span class="badge @statusClass">
+                                            <i class="fas @statusIcon me-1"></i>
+                                            @statusText
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">@order.PaymentMethod</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold text-success fs-6">
+                                            @order.TotalAmount.ToString("#,##0") VNĐ
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("Details", "Order", new { id = order.OrderId })"
+                                               class="btn btn-sm btn-outline-info" title="Xem chi tiết">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            @if (!order.IsCancel && order.Status.ToLower() != "completed" && order.Status.ToLower() != "hoàn thành" && order.Status.ToLower() != "delivered")
+                                            {
+                                                <button class="btn btn-sm btn-outline-success" title="Xác nhận"
+                                                        onclick="confirmOrder(@order.OrderId)">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            }
+                                            @if (!order.IsCancel)
+                                            {
+                                                <button class="btn btn-sm btn-outline-danger" title="Hủy"
+                                                        onclick="cancelOrder(@order.OrderId)">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination - Simple HTML approach -->
+                <nav class="p-3" id="pagination" style="@(ViewBag.TotalPages <= 1 ? "display:none;" : "")">
+                    <ul class="pagination justify-content-center mb-0" id="paginationList">
+                        <!-- Pagination will be generated by JavaScript -->
+                    </ul>
+                </nav>
+
+                <script>
+                    // Generate pagination with JavaScript instead of Razor
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var totalPages = @(ViewBag.TotalPages ?? 0);
+                        var currentPage = @(ViewBag.Page ?? 1);
+                        var currentStatus = '@Html.Raw(ViewBag.Status ?? "all")';
+                        var currentSearch = '@Html.Raw(ViewBag.Search ?? "")';
+                        var currentPageSize = @(ViewBag.PageSize ?? 10);
+
+                        generatePagination(totalPages, currentPage, currentStatus, currentSearch, currentPageSize);
+                    });
+
+                    function generatePagination(totalPages, currentPage, status, search, pageSize) {
+                        if (totalPages <= 1) return;
+
+                        var paginationList = document.getElementById('paginationList');
+                        var html = '';
+
+                        // Previous buttons
+                        if (currentPage > 1) {
+                            html += '<li class="page-item">';
+                            html += '<a class="page-link" href="' + buildUrl(1, status, search, pageSize) + '">Đầu</a>';
+                            html += '</li>';
+                            html += '<li class="page-item">';
+                            html += '<a class="page-link" href="' + buildUrl(currentPage - 1, status, search, pageSize) + '">‹</a>';
+                            html += '</li>';
+                        }
+
+                        // Page numbers
+                        var startPage = Math.max(1, currentPage - 2);
+                        var endPage = Math.min(totalPages, currentPage + 2);
+
+                        for (var i = startPage; i <= endPage; i++) {
+                            var activeClass = i === currentPage ? ' active' : '';
+                            html += '<li class="page-item' + activeClass + '">';
+                            html += '<a class="page-link" href="' + buildUrl(i, status, search, pageSize) + '">' + i + '</a>';
+                            html += '</li>';
+                        }
+
+                        // Next buttons
+                        if (currentPage < totalPages) {
+                            html += '<li class="page-item">';
+                            html += '<a class="page-link" href="' + buildUrl(currentPage + 1, status, search, pageSize) + '">›</a>';
+                            html += '</li>';
+                            html += '<li class="page-item">';
+                            html += '<a class="page-link" href="' + buildUrl(totalPages, status, search, pageSize) + '">Cuối</a>';
+                            html += '</li>';
+                        }
+
+                        paginationList.innerHTML = html;
+                    }
+
+                    function buildUrl(page, status, search, pageSize) {
+                        var baseUrl = '@Url.Action("List", "Order")';
+                        var params = [];
+
+                        if (page && page !== 1) params.push('page=' + page);
+                        if (status && status !== 'all') params.push('status=' + encodeURIComponent(status));
+                        if (search) params.push('search=' + encodeURIComponent(search));
+                        if (pageSize && pageSize !== 10) params.push('pageSize=' + pageSize);
+
+                        return baseUrl + (params.length > 0 ? '?' + params.join('&') : '');
+                    }
+                </script>
+            }
+            else
+            {
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-inbox"></i>
+                    <h5>Không tìm thấy đơn hàng nào</h5>
+                    <p>Thử thay đổi bộ lọc tìm kiếm hoặc chọn trạng thái khác.</p>
+                    <button class="btn btn-primary" onclick="resetFilters()">
+                        <i class="fas fa-refresh me-2"></i>Reset bộ lọc
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    let currentStatus = '@ViewBag.Status' || 'all';
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function () {
+        bindEvents();
+        loadOrderCounts();
+    });
+
+    function bindEvents() {
+        // Status tab clicks
+        document.querySelectorAll('[data-status]').forEach(tab => {
+            tab.addEventListener('click', function () {
+                const status = this.getAttribute('data-status');
+                filterByStatus(status);
+            });
+        });
+    }
+
+    function filterByStatus(status) {
+        currentStatus = status;
+        document.getElementById('currentStatus').value = status;
+
+        // Update active tab
+        document.querySelectorAll('[data-status]').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelector(`[data-status="${status}"]`).classList.add('active');
+
+        // Submit form to reload with new status
+        document.getElementById('filterForm').submit();
+    }
+
+    function loadOrderCounts() {
+        // Lấy dữ liệu từ server thông qua AJAX
+        fetch('@Url.Action("GetDashboardData", "Order")')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('countAll').textContent = data.TotalOrders || 0;
+                document.getElementById('countPending').textContent = data.PendingOrders || 0;
+                document.getElementById('countProcessing').textContent = data.ProcessingOrders || 0;
+                document.getElementById('countShipping').textContent = data.ShippingOrders || 0;
+                document.getElementById('countCompleted').textContent = data.CompletedOrders || 0;
+                document.getElementById('countCancelled').textContent = data.CancelledOrders || 0;
+            })
+            .catch(error => {
+                console.error('Error loading order counts:', error);
+            });
+    }
+
+    function showLoading() {
+        document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+
+    function hideLoading() {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    }
+
+    function refreshData() {
+        showLoading();
+        setTimeout(() => {
+            loadOrderCounts();
+            window.location.reload();
+        }, 1000);
+    }
+
+    function resetFilters() {
+        document.getElementById('search').value = '';
+        document.getElementById('pageSize').value = '10';
+        filterByStatus('all');
+    }
+
+    function confirmOrder(orderId) {
+        if (confirm('Bạn có chắc chắn muốn xác nhận đơn hàng này?')) {
+            showLoading();
+
+            fetch('@Url.Action("UpdateStatus", "Order")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: `orderId=${orderId}&newStatus=processing`
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showToast('Có lỗi xảy ra: ' + error.message, 'error');
+            });
+        }
+    }
+
+    function cancelOrder(orderId) {
+        if (confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Thao tác này không thể hoàn tác.')) {
+            showLoading();
+
+            fetch('@Url.Action("Cancel", "Order")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: `orderId=${orderId}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => window.location.reload(), 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showToast('Có lỗi xảy ra: ' + error.message, 'error');
+            });
+        }
+    }
+
+    function exportToExcel() {
+        const currentParams = new URLSearchParams(window.location.search);
+        const exportUrl = '@Url.Action("ExportExcel", "Order")' + '?' + currentParams.toString();
+
+        showLoading();
+        window.location.href = exportUrl;
+
+        setTimeout(() => {
+            hideLoading();
+            showToast('Đang tải xuống file Excel...', 'success');
+        }, 1000);
+    }
+
+    function showToast(message, type = 'info') {
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-white bg-${type} border-0 position-fixed top-0 end-0 m-3`;
+        toast.style.zIndex = '9999';
+        toast.setAttribute('role', 'alert');
+
+        let icon = 'fa-info-circle';
+        switch(type) {
+            case 'success': icon = 'fa-check-circle'; break;
+            case 'error': icon = 'fa-exclamation-triangle'; break;
+            case 'warning': icon = 'fa-exclamation-circle'; break;
+        }
+
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas ${icon} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+
+        document.body.appendChild(toast);
+
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+
+        // Remove toast element after it's hidden
+        toast.addEventListener('hidden.bs.toast', () => {
+            document.body.removeChild(toast);
+        });
+    }
+
+    // Select all functionality
+    document.addEventListener('change', function (e) {
+        if (e.target.id === 'selectAll') {
+            const checkboxes = document.querySelectorAll('.order-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = e.target.checked;
+            });
+        }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.key === 'f') {
+            e.preventDefault();
+            document.getElementById('search').focus();
+        }
+        if (e.key === 'Escape') {
+            resetFilters();
+        }
+        if (e.key === 'F5') {
+            e.preventDefault();
+            refreshData();
+        }
+    });
+</script>

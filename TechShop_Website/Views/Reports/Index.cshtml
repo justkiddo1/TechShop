@@ -1,0 +1,766 @@
+﻿@{
+    ViewBag.Title = "Báo Cáo Doanh Thu & Tồn Kho";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/Report.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+
+<div class="loading-overlay" id="loadingOverlay" style="display: none;">
+    <div class="spinner"></div>
+</div>
+
+<div class="reports-container">
+    <!-- Header Section -->
+    <div class="reports-header fade-in-up">
+        <h1 class="reports-title">
+            <i class="fas fa-chart-line"></i>
+            Báo Cáo Doanh Thu & Tồn Kho
+        </h1>
+        <p class="reports-subtitle">
+            Thống kê chi tiết doanh thu, tồn kho và phân tích dữ liệu kinh doanh
+        </p>
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" onclick="setTimeFilter('today')">Hôm nay</button>
+            <button class="filter-btn" onclick="setTimeFilter('week')">Tuần này</button>
+            <button class="filter-btn" onclick="setTimeFilter('month')">Tháng này</button>
+            <button class="filter-btn" onclick="setTimeFilter('year')">Năm này</button>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid fade-in-up">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="stat-value" id="revenueValue">0 ₫</div>
+            <div class="stat-label" id="revenueLabel">Doanh Thu Hôm Nay</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #2196F3;">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="stat-value" id="ordersValue">0</div>
+            <div class="stat-label">Tổng Đơn Hàng</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #FF9800;">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-value" id="pendingValue">0</div>
+            <div class="stat-label">Đơn Chờ Xử Lý</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="color: #F44336;">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value" id="lowStockValue">0</div>
+            <div class="stat-label">Sản Phẩm Sắp Hết</div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-grid fade-in-up">
+        <!-- Revenue Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Doanh Thu Theo Ngày</h3>
+                    <p class="chart-subtitle">30 ngày gần đây</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Monthly Revenue Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Doanh Thu Theo Tháng</h3>
+                    <p class="chart-subtitle">12 tháng gần đây</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Category Performance -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Hiệu Suất Theo Danh Mục</h3>
+                    <p class="chart-subtitle">Doanh thu theo từng danh mục sản phẩm</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Inventory Status -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Trạng Thái Tồn Kho</h3>
+                    <p class="chart-subtitle">Phân bổ sản phẩm theo mức tồn kho</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="inventoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Tables Section -->
+    <div class="data-tables-grid fade-in-up">
+        <!-- Top Selling Products -->
+        <div class="table-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Sản Phẩm Bán Chạy</h3>
+                    <p class="chart-subtitle">Top 10 sản phẩm có doanh số cao nhất</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table" id="topProductsTable">
+                    <thead>
+                        <tr>
+                            <th>Sản Phẩm</th>
+                            <th>Đã Bán</th>
+                            <th>Doanh Thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data loaded via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Inventory Status Table -->
+        <div class="table-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Cảnh Báo Tồn Kho</h3>
+                    <p class="chart-subtitle">Sản phẩm cần nhập thêm hàng</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table" id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th>Sản Phẩm</th>
+                            <th>Số Lượng</th>
+                            <th>Trạng Thái</th>
+                            <th>Giá Trị Tồn</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data loaded via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customer Insights (Data Mining) -->
+        <div class="table-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Phân Tích Khách Hàng</h3>
+                    <p class="chart-subtitle">Top khách hàng tiềm năng (Data Mining)</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table" id="customerTable">
+                    <thead>
+                        <tr>
+                            <th>Khách Hàng</th>
+                            <th>Loại KH</th>
+                            <th>Tổng Chi Tiêu</th>
+                            <th>Đơn Trung Bình</th>
+                            <th>Số Đơn Hàng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data loaded via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Product Recommendations (Data Mining) -->
+        <div class="table-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Gợi Ý Sản Phẩm</h3>
+                    <p class="chart-subtitle">Sản phẩm thường mua cùng nhau (Association Rules)</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="modern-table" id="recommendationTable">
+                    <thead>
+                        <tr>
+                            <th>Sản Phẩm A</th>
+                            <th>Sản Phẩm B</th>
+                            <th>Tần Suất</th>
+                            <th>Độ Tin Cậy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data loaded AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seasonal Trends (Data Mining) -->
+    <div class="charts-grid fade-in-up">
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Xu Hướng Theo Mùa</h3>
+                    <p class="chart-subtitle">Phân tích doanh thu theo tháng (Seasonal Analysis)</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="seasonalChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Predictive Analytics Chart -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div>
+                    <h3 class="chart-title">Dự Báo Doanh Thu</h3>
+                    <p class="chart-subtitle">Dự đoán xu hướng doanh thu (Trend Analysis)</p>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="predictiveChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Global variables for charts
+        let revenueChart, monthlyChart, categoryChart, inventoryChart, seasonalChart, predictiveChart;
+        let currentTimeFilter = 'today';
+
+        $(document).ready(function() {
+            loadAllData();
+
+            // Refresh data every 5 minutes
+            setInterval(loadAllData, 300000);
+        });
+
+        function showLoading() {
+            $('#loadingOverlay').show();
+        }
+
+        function hideLoading() {
+            $('#loadingOverlay').hide();
+        }
+
+        function setTimeFilter(filter) {
+            currentTimeFilter = filter;
+            $('.filter-btn').removeClass('active');
+            event.target.classList.add('active');
+            loadRevenueStats();
+        }
+
+        function loadAllData() {
+            showLoading();
+            loadRevenueStats();
+            loadDailyRevenue();
+            loadMonthlyRevenue();
+            loadCategoryPerformance();
+            loadInventoryStatus();
+            loadTopSellingProducts();
+            loadCustomerInsights();
+            loadProductRecommendations();
+            loadSeasonalTrends();
+            hideLoading();
+        }
+
+        function loadRevenueStats() {
+            $.ajax({
+                url: '@Url.Action("GetRevenueStats", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const data = response.data;
+                        let revenue, label;
+
+                        switch(currentTimeFilter) {
+                            case 'today':
+                                revenue = data.TodayRevenue;
+                                label = 'Doanh Thu Hôm Nay';
+                                break;
+                            case 'week':
+                                revenue = data.WeekRevenue;
+                                label = 'Doanh Thu Tuần Này';
+                                break;
+                            case 'month':
+                                revenue = data.MonthRevenue;
+                                label = 'Doanh Thu Tháng Này';
+                                break;
+                            case 'year':
+                                revenue = data.YearRevenue;
+                                label = 'Doanh Thu Năm Này';
+                                break;
+                        }
+
+                        $('#revenueValue').text(formatCurrency(revenue));
+                        $('#revenueLabel').text(label);
+                        $('#ordersValue').text(data.TotalOrders);
+                        $('#pendingValue').text(data.PendingOrders);
+                        $('#lowStockValue').text(data.LowStockProducts);
+                    }
+                }
+            });
+        }
+
+        function loadDailyRevenue() {
+            $.ajax({
+                url: '@Url.Action("GetDailyRevenue", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        createRevenueChart(response.data);
+                    }
+                }
+            });
+        }
+
+        function loadMonthlyRevenue() {
+            $.ajax({
+                url: '@Url.Action("GetMonthlyRevenue", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        createMonthlyChart(response.data);
+                    }
+                }
+            });
+        }
+
+        function loadCategoryPerformance() {
+            $.ajax({
+                url: '@Url.Action("GetCategoryPerformance", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        createCategoryChart(response.data);
+                    }
+                }
+            });
+        }
+
+        function loadInventoryStatus() {
+            $.ajax({
+                url: '@Url.Action("GetInventoryStatus", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        createInventoryChart(response.data);
+                        populateInventoryTable(response.data.filter(item => item.Status === 'Critical' || item.Status === 'Low'));
+                    }
+                }
+            });
+        }
+
+        function loadTopSellingProducts() {
+            $.ajax({
+                url: '@Url.Action("GetTopSellingProducts", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        populateTopProductsTable(response.data);
+                    }
+                }
+            });
+        }
+
+        function loadCustomerInsights() {
+            $.ajax({
+                url: '@Url.Action("GetCustomerInsights", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        populateCustomerTable(response.data);
+                    }
+                }
+            });
+        }
+
+        function loadProductRecommendations() {
+            $.ajax({
+                url: '@Url.Action("GetProductRecommendations", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        populateRecommendationTable(response.data);
+                    }
+                }
+            });
+        }
+
+        function loadSeasonalTrends() {
+            $.ajax({
+                url: '@Url.Action("GetSeasonalTrends", "Reports")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        createSeasonalChart(response.data);
+                        createPredictiveChart(response.data);
+                    }
+                }
+            });
+        }
+
+        // Chart creation functions
+        function createRevenueChart(data) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revenueChart) revenueChart.destroy();
+
+            revenueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(item => formatDate(item.Date)),
+                    datasets: [{
+                        label: 'Doanh Thu (₫)',
+                        data: data.map(item => item.Revenue),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createMonthlyChart(data) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            if (monthlyChart) monthlyChart.destroy();
+
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(item => `${item.Month}/${item.Year}`),
+                    datasets: [{
+                        label: 'Doanh Thu (₫)',
+                        data: data.map(item => item.Revenue),
+                        backgroundColor: 'rgba(118, 75, 162, 0.8)',
+                        borderColor: '#764ba2',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createCategoryChart(data) {
+            const ctx = document.getElementById('categoryChart').getContext('2d');
+            if (categoryChart) categoryChart.destroy();
+
+            const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+
+            categoryChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: data.map(item => item.CategoryName),
+                    datasets: [{
+                        data: data.map(item => item.TotalRevenue),
+                        backgroundColor: colors,
+                        borderWidth: 3,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + formatCurrency(context.raw);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function createInventoryChart(data) {
+            const ctx = document.getElementById('inventoryChart').getContext('2d');
+            if (inventoryChart) inventoryChart.destroy();
+
+            const statusCounts = {
+                Critical: data.filter(item => item.Status === 'Critical').length,
+                Low: data.filter(item => item.Status === 'Low').length,
+                Normal: data.filter(item => item.Status === 'Normal').length,
+                High: data.filter(item => item.Status === 'High').length
+            };
+
+            inventoryChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Nguy Hiểm', 'Thấp', 'Bình Thường', 'Cao'],
+                    datasets: [{
+                        data: Object.values(statusCounts),
+                        backgroundColor: ['#F44336', '#FF9800', '#4CAF50', '#2196F3'],
+                        borderWidth: 3,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function createSeasonalChart(data) {
+            const ctx = document.getElementById('seasonalChart').getContext('2d');
+            if (seasonalChart) seasonalChart.destroy();
+
+            seasonalChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: data.map(item => item.MonthName),
+                    datasets: [{
+                        label: 'Doanh Thu Trung Bình',
+                        data: data.map(item => item.AverageOrderValue),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function createPredictiveChart(data) {
+            const ctx = document.getElementById('predictiveChart').getContext('2d');
+            if (predictiveChart) predictiveChart.destroy();
+
+            // Simple linear regression for prediction
+            const revenues = data.map(item => item.TotalRevenue);
+            const predictions = generatePredictions(revenues, 3); // Predict next 3 months
+
+            predictiveChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [...data.map(item => item.MonthName), 'Dự đoán 1', 'Dự đoán 2', 'Dự đoán 3'],
+                    datasets: [{
+                        label: 'Doanh Thu Thực Tế',
+                        data: [...revenues, null, null, null],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3
+                    }, {
+                        label: 'Dự Báo',
+                        data: [...Array(data.length).fill(null), ...predictions],
+                        borderColor: '#FF6384',
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                        borderWidth: 3,
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Table population functions
+        function populateTopProductsTable(data) {
+            const tbody = $('#topProductsTable tbody');
+            tbody.empty();
+
+            data.forEach(item => {
+                tbody.append(`
+                    <tr>
+                        <td><strong>${item.ProductName}</strong></td>
+                        <td>${item.TotalSold}</td>
+                        <td>${formatCurrency(item.TotalRevenue)}</td>
+                    </tr>
+                `);
+            });
+        }
+
+        function populateInventoryTable(data) {
+            const tbody = $('#inventoryTable tbody');
+            tbody.empty();
+
+            data.slice(0, 10).forEach(item => {
+                tbody.append(`
+                    <tr>
+                        <td><strong>${item.ProductName}</strong></td>
+                        <td>${item.Quantity}</td>
+                        <td><span class="status-badge status-${item.Status.toLowerCase()}">${getStatusText(item.Status)}</span></td>
+                        <td>${formatCurrency(item.Value)}</td>
+                    </tr>
+                `);
+            });
+        }
+
+        function populateCustomerTable(data) {
+            const tbody = $('#customerTable tbody');
+            tbody.empty();
+
+            data.slice(0, 10).forEach(item => {
+                tbody.append(`
+                    <tr>
+                        <td><strong>${item.CustomerName}</strong></td>
+                        <td><span class="status-badge customer-${item.CustomerType.toLowerCase()}">${item.CustomerType}</span></td>
+                        <td>${formatCurrency(item.TotalSpent)}</td>
+                        <td>${formatCurrency(item.AverageOrderValue)}</td>
+                        <td>${item.OrderCount}</td>
+                    </tr>
+                `);
+            });
+        }
+
+        function populateRecommendationTable(data) {
+            const tbody = $('#recommendationTable tbody');
+            tbody.empty();
+
+            data.forEach(item => {
+                tbody.append(`
+                    <tr>
+                        <td><strong>${item.Product1Name}</strong></td>
+                        <td><strong>${item.Product2Name}</strong></td>
+                        <td>${item.Frequency}</td>
+                        <td>${(item.Confidence * 100).toFixed(1)}%</td>
+                    </tr>
+                `);
+            });
+        }
+
+        // Utility functions
+        function formatCurrency(amount) {
+            if (!amount || isNaN(amount)) return '0 ₫';
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('vi-VN');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'Critical': 'Nguy Hiểm',
+                'Low': 'Thấp',
+                'Normal': 'Bình Thường',
+                'High': 'Cao'
+            };
+            return statusMap[status] || status;
+        }
+
+        function generatePredictions(data, periods) {
+            // Simple linear regression
+            const n = data.length;
+            const x = Array.from({length: n}, (_, i) => i + 1);
+            const y = data;
+
+            const sumX = x.reduce((a, b) => a + b, 0);
+            const sumY = y.reduce((a, b) => a + b, 0);
+            const sumXY = x.reduce((sum, xi, i) => sum + xi * y[i], 0);
+            const sumXX = x.reduce((sum, xi) => sum + xi * xi, 0);
+
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            const predictions = [];
+            for (let i = 1; i <= periods; i++) {
+                predictions.push(slope * (n + i) + intercept);
+            }
+
+            return predictions;
+        }
+    </script>
+}

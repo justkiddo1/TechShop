@@ -1,0 +1,107 @@
+﻿@model TechShop_Website.Models.ViewModels.BrandFormModel
+@{
+    ViewBag.Title = "Brand Management";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+@section Breadcrumb {
+    <h4 class="page-title">Manage Brand</h4>
+    <nav class="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Admin")">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Brand</li>
+        </ol>
+    </nav>
+}
+
+<link href="~/Admin_Template/Brand_Management_Style.css" rel="stylesheet" />
+
+<script>
+    window.onload = function () {
+        var messageElement = document.getElementById("lblMsg");
+        if (messageElement && messageElement.innerText.trim() !== "") {
+            setTimeout(function () {
+                messageElement.style.display = "none";
+            }, 5000);
+        }
+    };
+</script>
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="brand-container">
+
+                <!-- Message Alert -->
+                <div class="mb-4">
+                    @{
+                        var tempMsg = TempData["Message"] as TechShop_Website.Helper.AlertMessage;
+                    }
+                    @if (tempMsg != null)
+                    {
+                        <div id="lblMsg" class="alert alert-@tempMsg.Type">
+                            @tempMsg.Text
+                        </div>
+                    }
+                </div>
+
+                <!-- Add/Edit Brand Form -->
+                <div class="custom-card">
+                    <div class="card-header bg-primary text-white custom-card-header">
+                        <h5 class="card-title mb-0" id="formTitle">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            @(Model.Form.Brand_Id > 0 ? "Cập nhật hãng" : "Thêm hãng")
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        @using (Html.BeginForm("AddOrUpdate", "Brand", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Tên hãng <span class="text-danger">*</span></label>
+                                    @Html.TextBoxFor(m => m.Form.Name, new { @class = "form-control", placeholder = "Nhập tên thương hiệu", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.Form.Name, "", new { @class = "text-danger", style = "font-size: small;" })
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Mô tả</label>
+                                    @Html.TextBoxFor(m => m.Form.Description, new { @class = "form-control", placeholder = "Mô tả thương hiệu" })
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Xuất xứ</label>
+                                    @Html.TextBoxFor(m => m.Form.CountryOfOrigin, new { @class = "form-control", placeholder = "Nhập quốc gia" })
+                                </div>
+
+                                <div class="form-group website-group">
+                                    <label class="form-label">Website</label>
+                                    @Html.TextBoxFor(m => m.Form.Website, new { @class = "form-control", placeholder = "https://example.com" })
+                                    @Html.ValidationMessageFor(m => m.Form.Website, "", new { @class = "text-danger", style = "font-size: small;" })
+                                </div>
+
+                                @Html.HiddenFor(m => m.Form.Brand_Id, new { id = "Form_BrandId" })
+
+                                <div class="form-actions">
+                                    <a href="@Url.Action("Clear", "Brand")" class="btn btn-outline-secondary">
+                                        <i class="fas fa-redo"></i> Làm mới
+                                    </a>
+                                    <button id="btnSubmit" type="submit" class="btn btn-primary">
+                                        <i id="btnSubmitIcon" class="fas fa-plus"></i>
+                                        <span id="btnSubmitText">Thêm mới</span>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Brand List -->
+                <div class="mt-4">
+                    @Html.Partial("~/Views/Admin/Brand/_BrandListPartial.cshtml", Model.List)
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

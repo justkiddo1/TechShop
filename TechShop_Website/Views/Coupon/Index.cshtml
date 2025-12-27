@@ -1,0 +1,491 @@
+﻿@model TechShop_Website.Models.Entities.Coupon
+@{
+    ViewBag.Title = "Quản Lý Khuyến Mãi";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/CouponMnanagement.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<div class="page-content">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">Quản Lý Khuyến Mãi</h1>
+                <p class="text-muted mb-0">Tạo và quản lý các chương trình khuyến mãi, giảm giá</p>
+            </div>
+            @Html.ActionLink("Tạo mã khuyến mãi mới", "Create", "Coupon", null, new { @class = "btn btn-gardient-v1" })
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-icon total">
+                <i class="fas fa-tags"></i>
+            </div>
+            <h3 class="mb-1" id="totalCount">0</h3>
+            <p class="text-muted mb-0">Tổng Khuyến Mãi</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon active">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="mb-1" id="activeCount">0</h3>
+            <p class="text-muted mb-0">Đang Hoạt Động</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon expired">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <h3 class="mb-1" id="expiredCount">0</h3>
+            <p class="text-muted mb-0">Đã Hết Hạn</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon inactive">
+                <i class="fas fa-pause-circle"></i>
+            </div>
+            <h3 class="mb-1" id="inactiveCount">0</h3>
+            <p class="text-muted mb-0">Tạm Dừng</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content-card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-list me-2"></i>Danh Sách Khuyến Mãi</h5>
+        </div>
+        <div class="table-container">
+            <!-- Search and Filters -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="search-box">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Tìm kiếm mã khuyến mãi...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="Active">Đang hoạt động</option>
+                        <option value="Inactive">Tạm dừng</option>
+                        <option value="Expired">Hết hạn</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="typeFilter">
+                        <option value="">Loại giảm giá</option>
+                        <option value="1">Phần trăm</option>
+                        <option value="2">Số tiền cố định</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Promotions Table -->
+            <div class="table-responsive">
+                <table class="table table-hover" id="promotionsTable">
+                    <thead>
+                        <tr>
+                            <th>Mã Khuyến Mãi</th>
+                            <th>Loại Giảm Giá</th>
+                            <th>Giá Trị</th>
+                            <th>Đơn Tối Thiểu</th>
+                            <th>Sử Dụng</th>
+                            <th>Ngày Hết Hạn</th>
+                            <th>Trạng Thái</th>
+                            <th>Thao Tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Data will be loaded via AJAX -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        var promotionsTable;
+        var isEditMode = false;
+
+        $(document).ready(function() {
+            // Đảm bảo thư viện đã load
+            if (!$.fn.DataTable) {
+                console.error('DataTables library not loaded');
+                return;
+            }
+
+            // Initialize DataTable với cấu hình đúng
+            promotionsTable = $('#promotionsTable').DataTable({
+                processing: true,
+                serverSide: false,
+                pageLength: 10,
+                responsive: true,
+                ajax: {
+                    url: '@Url.Action("GetPromotions", "Coupon")',
+                    type: 'GET',
+                    dataSrc: function(json) {
+                        console.log('Data received:', json); // Debug log
+                        if (json.success) {
+                            return json.data;
+                        } else {
+                            console.error('API Error:', json.message);
+                            return [];
+                        }
+                    },
+                    error: function(xhr, error, thrown) {
+                        console.error('AJAX Error:', error, thrown);
+                        showAlert('error', 'Có lỗi xảy ra khi tải dữ liệu!');
+                    }
+                },
+                language: {
+                    "lengthMenu": "Hiển thị _MENU_ mục mỗi trang",
+                    "zeroRecords": "Không tìm thấy dữ liệu",
+                    "info": "Hiển thị _START_ đến _END_ của _TOTAL_ mục",
+                    "infoEmpty": "Hiển thị 0 đến 0 của 0 mục",
+                    "infoFiltered": "(lọc từ _MAX_ tổng số mục)",
+                    "search": "Tìm kiếm:",
+                    "paginate": {
+                        "first": "Đầu",
+                        "last": "Cuối",
+                        "next": "Tiếp",
+                        "previous": "Trước"
+                    },
+                    "processing": "Đang xử lý...",
+                    "loadingRecords": "Đang tải...",
+                    "emptyTable": "Không có dữ liệu"
+                },
+                columns: [
+                    {
+                        data: 'CouponCode',
+                        render: function(data, type, row) {
+                            return '<strong>' + (data || '') + '</strong>';
+                        }
+                    },
+                    {
+                        data: 'DiscountType',
+                        render: function(data, type, row) {
+                            return data == 1 ? '<span class="discount-badge">Phần trăm</span>' : '<span class="discount-badge">Số tiền</span>';
+                        }
+                    },
+                    {
+                        data: 'DiscountValue',
+                        render: function(data, type, row) {
+                            return row.DiscountType == 1 ? '<strong>' + data + '%</strong>' : '<strong>' + formatCurrency(data) + '</strong>';
+                        }
+                    },
+                    {
+                        data: 'MinimumOrderAmount',
+                        render: function(data, type, row) {
+                            return data ? formatCurrency(data) : 'Không giới hạn';
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data, type, row) {
+                            var limit = row.UsageLimit || 'Không giới hạn';
+                            return (row.UsedCount || 0) + '/' + limit;
+                        }
+                    },
+                    {
+                        data: 'ExpiryDate',
+                        render: function(data, type, row) {
+                            return formatDateTime(data);
+                        }
+                    },
+                    {
+                        data: 'Status',
+                        render: function(data, type, row) {
+                            if (data === 'Active') {
+                                return '<span class="badge badge-custom badge-active">Hoạt động</span>';
+                            } else if (data === 'Expired') {
+                                return '<span class="badge badge-custom badge-expired">Hết hạn</span>';
+                            } else {
+                                return '<span class="badge badge-custom badge-inactive">Tạm dừng</span>';
+                            }
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function(data, type, row) {
+                            var actions = '<div class="action-buttons">';
+                            actions += '<button class="btn btn-sm btn-success-gradient" onclick="editPromotion(' + row.CouponId + ')" title="Chỉnh sửa">';
+                            actions += '<i class="fas fa-edit"></i>';
+                            actions += '</button>';
+
+                            if (row.Status !== 'Expired') {
+                                var toggleClass = row.IsActive ? 'btn-warning-gradient' : 'btn-success-gradient';
+                                var toggleIcon = row.IsActive ? 'fa-pause' : 'fa-play';
+                                var toggleTitle = row.IsActive ? 'Tạm dừng' : 'Kích hoạt';
+                                actions += '<button class="btn btn-sm ' + toggleClass + '" onclick="toggleStatus(' + row.CouponId + ')" title="' + toggleTitle + '">';
+                                actions += '<i class="fas ' + toggleIcon + '"></i>';
+                                actions += '</button>';
+                            }
+
+                            actions += '<button class="btn btn-sm btn-danger-gradient" onclick="deletePromotion(' + row.CouponId + ')" title="Xóa">';
+                            actions += '<i class="fas fa-trash"></i>';
+                            actions += '</button>';
+                            actions += '</div>';
+                            return actions;
+                        },
+                        orderable: false,
+                        searchable: false
+                    }
+                ]
+            });
+
+            // Load statistics
+            loadStatistics();
+
+            // Search functionality
+            $('#searchInput').on('keyup', function() {
+                if (promotionsTable) {
+                    promotionsTable.search(this.value).draw();
+                }
+            });
+
+            // Filter functionality
+            $('#statusFilter, #typeFilter').on('change', function() {
+                if (promotionsTable) {
+                    promotionsTable.draw();
+                }
+            });
+
+            // Custom filtering
+            $.fn.dataTable.ext.search.push(
+                function(settings, data, dataIndex) {
+                    var statusFilter = $('#statusFilter').val();
+                    var typeFilter = $('#typeFilter').val();
+                    var rowData = promotionsTable.row(dataIndex).data();
+
+                    if (!rowData) return true;
+
+                    var statusMatch = !statusFilter || rowData.Status === statusFilter;
+                    var typeMatch = !typeFilter || rowData.DiscountType == typeFilter;
+
+                    return statusMatch && typeMatch;
+                }
+            );
+        });
+
+
+        function loadStatistics() {
+            $.ajax({
+                url: '@Url.Action("GetStatistics", "Coupon")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        $('#totalCount').text(response.data.Total);
+                        $('#activeCount').text(response.data.Active);
+                        $('#expiredCount').text(response.data.Expired);
+                        $('#inactiveCount').text(response.data.Inactive);
+                    }
+                }
+            });
+        }
+
+        function openCreateModal() {
+            isEditMode = false;
+            $('#modalTitle').html('<i class="fas fa-plus-circle me-2"></i>Tạo Khuyến Mãi Mới');
+            $('#saveBtn').html('<i class="fas fa-save me-2"></i>Lưu Khuyến Mãi');
+            $('#promotionForm')[0].reset();
+            $('#couponId').val(0);
+            $('#isActive').prop('checked', true);
+        }
+
+        function editPromotion(id) {
+            isEditMode = true;
+            $('#modalTitle').html('<i class="fas fa-edit me-2"></i>Chỉnh Sửa Khuyến Mãi');
+            $('#saveBtn').html('<i class="fas fa-save me-2"></i>Cập Nhật');
+
+            showLoading();
+            $.ajax({
+                url: '@Url.Action("GetPromotion", "Coupon")',
+                type: 'GET',
+                data: { id: id },
+                success: function(response) {
+                    hideLoading();
+                    if (response.success) {
+                        var data = response.data;
+                        $('#couponId').val(data.CouponId);
+                        $('#couponCode').val(data.CouponCode);
+                        $('#discountType').val(data.DiscountType);
+                        $('#discountValue').val(data.DiscountValue);
+                        $('#minimumOrder').val(data.MinimumOrderAmount || '');
+                        $('#usageLimit').val(data.UsageLimit || '');
+                        $('#expiryDate').val(data.ExpiryDate);
+                        $('#isActive').prop('checked', data.IsActive);
+
+                        $('#addPromotionModal').modal('show');
+                    } else {
+                        showAlert('error', response.message);
+                    }
+                },
+                error: function() {
+                    hideLoading();
+                    showAlert('error', 'Có lỗi xảy ra khi tải thông tin khuyến mãi!');
+                }
+            });
+        }
+
+        function savePromotion() {
+        var formData = {
+            CouponId: $('#couponId').val(),
+            CouponCode: $('#couponCode').val(),
+            DiscountType: $('#discountType').val(),
+            DiscountValue: $('#discountValue').val(),
+            MinimumOrderAmount: $('#minimumOrder').val() || null,
+            UsageLimit: $('#usageLimit').val() || null,
+            ExpiryDate: $('#expiryDate').val(),
+            IsActive: $('#isActive').is(':checked')
+        };
+
+        // Validation
+        if (!formData.CouponCode || !formData.DiscountType || !formData.DiscountValue || !formData.ExpiryDate) {
+            showAlert('warning', 'Vui lòng điền đầy đủ thông tin bắt buộc!');
+            return;
+        }
+
+        var url = isEditMode ? '@Url.Action("Update", "Coupon")' : '@Url.Action("Create", "Coupon")';
+
+        showLoading();
+        $.ajax({
+            url: url,
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                hideLoading();
+                if (response.success) {
+                    showAlert('success', response.message);
+                    $('#addPromotionModal').modal('hide');
+                    // Reload DataTable ngay lập tức
+                    promotionsTable.ajax.reload(null, false);
+                    loadStatistics();
+                } else {
+                    showAlert('error', response.message);
+                }
+            },
+            error: function() {
+                hideLoading();
+                showAlert('error', 'Có lỗi xảy ra khi lưu khuyến mãi!');
+            }
+        });
+    }
+
+        function toggleStatus(id) {
+            if (confirm('Bạn có chắc muốn thay đổi trạng thái khuyến mãi này?')) {
+                showLoading();
+                $.ajax({
+                    url: '@Url.Action("ToggleStatus", "Coupon")',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function(response) {
+                        hideLoading();
+                        if (response.success) {
+                            showAlert('success', response.message);
+                            promotionsTable.ajax.reload(null, false);
+                            loadStatistics();
+                        } else {
+                            showAlert('error', response.message);
+                        }
+                    },
+                    error: function() {
+                        hideLoading();
+                        showAlert('error', 'Có lỗi xảy ra khi thay đổi trạng thái!');
+                    }
+                });
+            }
+        }
+
+        function deletePromotion(id) {
+            if (confirm('Bạn có chắc muốn xóa khuyến mãi này? Thao tác này không thể hoàn tác!')) {
+                showLoading();
+                $.ajax({
+                    url: '@Url.Action("Delete", "Coupon")',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function(response) {
+                        hideLoading();
+                        if (response.success) {
+                            showAlert('success', response.message);
+                            // Reload DataTable ngay lập tức
+                            promotionsTable.ajax.reload(null, false);
+                            loadStatistics();
+                        } else {
+                            showAlert('error', response.message);
+                        }
+                    },
+                    error: function() {
+                        hideLoading();
+                        showAlert('error', 'Có lỗi xảy ra khi xóa khuyến mãi!');
+                    }
+                });
+            }
+        }
+
+        function formatCurrency(amount) {
+            if (!amount || isNaN(amount)) return '0 ₫';
+            return new Intl.NumberFormat('vi-VN', {
+                style: 'currency',
+                currency: 'VND'
+            }).format(amount);
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return '';
+            try {
+                var date = new Date(dateString);
+                return date.toLocaleDateString('vi-VN') + ' ' + date.toLocaleTimeString('vi-VN', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (e) {
+                return dateString;
+            }
+        }
+
+        function showLoading() {
+            $('#loadingOverlay').css('display', 'flex');
+        }
+
+        function hideLoading() {
+            $('#loadingOverlay').hide();
+        }
+
+        function showAlert(type, message) {
+            var alertClass = type === 'success' ? 'alert-success' :
+                           type === 'warning' ? 'alert-warning' : 'alert-danger';
+
+            var alertHtml = '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                           message +
+                           '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                           '</div>';
+
+            // Remove existing alerts
+            $('.alert').remove();
+
+            // Add new alert at the top of page content
+            $('.page-content').prepend(alertHtml);
+
+            // Auto hide after 5 seconds
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    </script>
+}
+

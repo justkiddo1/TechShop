@@ -1,0 +1,445 @@
+﻿@model TechShop_Website.Models.ViewModels.OrderDashboardViewModel
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="/Admin_Template/OrderManagementStyle.css" rel="stylesheet" />
+
+
+<div class="dashboard-wrapper">
+    <!-- Sidebar space reserved -->
+    <div class="sidebar-space"></div>
+
+    <!-- Main dashboard content -->
+    <div class="main-dashboard">
+        <div class="dashboard-container">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="dashboard-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Quản lý đơn hàng
+                </div>
+                <div class="dashboard-subtitle">
+                    Tổng quan về tình trạng đơn hàng và doanh thu
+                </div>
+                <div class="dashboard-actions">
+                    <button type="button" class="action-btn">
+                        <i class="fas fa-download"></i>
+                        Xuất báo cáo
+                    </button>
+                    <button type="button" class="action-btn" onclick="location.reload()">
+                        <i class="fas fa-sync-alt"></i>
+                        Làm mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats section -->
+            <div class="stats-section">
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3>Tổng đơn hàng</h3>
+                                <div class="stat-value">@Model.TotalOrders</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3>Chờ xử lý</h3>
+                                <div class="stat-value">@Model.PendingOrders</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card info">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3>Đang xử lý</h3>
+                                <div class="stat-value">@Model.ProcessingOrders</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-content">
+                            <div class="stat-info">
+                                <h3>Doanh thu (VNĐ)</h3>
+                                <div class="stat-value">@String.Format("{0:N0}", Model.TotalRevenue)</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts section -->
+            <div class="charts-section">
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="fas fa-chart-pie"></i>
+                            <div class="chart-title">Trạng thái đơn hàng</div>
+                        </div>
+                        <div class="chart-content">
+                            <canvas id="orderStatusChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <i class="fas fa-chart-bar"></i>
+                            <div class="chart-title">Phân loại đơn hàng</div>
+                        </div>
+                        <div class="chart-content">
+                            <div class="status-grid">
+                                <div class="status-box pending">
+                                    <div class="status-icon">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <div class="status-number">@Model.PendingOrders</div>
+                                    <div class="status-label">Chờ xử lý</div>
+                                </div>
+
+                                <div class="status-box processing">
+                                    <div class="status-icon">
+                                        <i class="fas fa-cogs"></i>
+                                    </div>
+                                    <div class="status-number">@Model.ProcessingOrders</div>
+                                    <div class="status-label">Đang xử lý</div>
+                                </div>
+
+                                <div class="status-box shipping">
+                                    <div class="status-icon">
+                                        <i class="fas fa-truck"></i>
+                                    </div>
+                                    <div class="status-number">@Model.ShippingOrders</div>
+                                    <div class="status-label">Đang giao</div>
+                                </div>
+
+                                <div class="status-box completed">
+                                    <div class="status-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="status-number">@Model.CompletedOrders</div>
+                                    <div class="status-label">Hoàn thành</div>
+                                </div>
+
+                                <div class="status-box cancelled">
+                                    <div class="status-icon">
+                                        <i class="fas fa-times-circle"></i>
+                                    </div>
+                                    <div class="status-number">@Model.CancelledOrders</div>
+                                    <div class="status-label">Đã hủy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders Table -->
+            <div class="table-section">
+                <div class="table-header">
+                    <div class="table-title">
+                        <i class="fas fa-list"></i>
+                        Đơn hàng gần đây
+                    </div>
+                    @Html.ActionLink("Xem tất cả", "List", null, new { @class = "view-all-btn" })
+                </div>
+
+                @if (Model.RecentOrders != null && Model.RecentOrders.Any())
+                {
+                    <div class="table-container">
+                        <div class="table-responsive">
+                            <table class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Khách hàng</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Trạng thái</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="order-no">@order.OrderNo</span>
+                                            </td>
+                                            <td>
+                                                <span class="customer-name">@order.CustomerName</span>
+                                            </td>
+                                            <td>
+                                                <span class="order-date">@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                            </td>
+                                            <td>
+                                                @{
+                                                    string badgeClass = "";
+                                                    string iconClass = "";
+                                                    string statusText = "";
+                                                    string statusLower = order.Status?.ToLower() ?? "";
+
+                                                    switch (statusLower)
+                                                    {
+                                                        case "pending":
+                                                        case "chờ xử lý":
+                                                            badgeClass = "pending";
+                                                            iconClass = "fas fa-clock";
+                                                            statusText = "Chờ xử lý";
+                                                            break;
+                                                        case "processing":
+                                                        case "đang xử lý":
+                                                            badgeClass = "processing";
+                                                            iconClass = "fas fa-cogs";
+                                                            statusText = "Đang xử lý";
+                                                            break;
+                                                        case "shipping":
+                                                        case "shipped":
+                                                        case "đang giao":
+                                                            badgeClass = "shipping";
+                                                            iconClass = "fas fa-truck";
+                                                            statusText = "Đang giao";
+                                                            break;
+                                                        case "completed":
+                                                        case "delivered":
+                                                        case "hoàn thành":
+                                                        case "đã giao":
+                                                            badgeClass = "completed";
+                                                            iconClass = "fas fa-check-circle";
+                                                            statusText = "Hoàn thành";
+                                                            break;
+                                                        case "cancelled":
+                                                        case "canceled":
+                                                        case "đã hủy":
+                                                            badgeClass = "cancelled";
+                                                            iconClass = "fas fa-times-circle";
+                                                            statusText = "Đã hủy";
+                                                            break;
+                                                        default:
+                                                            badgeClass = "pending";
+                                                            iconClass = "fas fa-question-circle";
+                                                            statusText = order.Status ?? "Không xác định";
+                                                            break;
+                                                    }
+                                                }
+                                                <span class="modern-badge @badgeClass">
+                                                    <i class="@iconClass"></i>
+                                                    @statusText
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="amount-value">@String.Format("{0:N0} VNĐ", order.TotalAmount)</span>
+                                            </td>
+                                            <td>
+                                                @Html.ActionLink("Chi tiết", "Details", new { id = order.OrderId }, new { @class = "details-btn" })
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Chưa có đơn hàng nào</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modern-table {
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+</style>
+
+<!-- Scripts -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+<script>
+    let orderStatusChart;
+
+    // Function để cập nhật dashboard data
+    function updateDashboardData() {
+        $.ajax({
+            url: '@Url.Action("GetDashboardData")',
+            type: 'GET',
+            success: function(data) {
+                // Cập nhật các số liệu thống kê
+                $('.stat-card.primary .stat-value').text(data.TotalOrders.toLocaleString());
+                $('.stat-card.warning .stat-value').text(data.PendingOrders.toLocaleString());
+                $('.stat-card.info .stat-value').text(data.ProcessingOrders.toLocaleString());
+                $('.stat-card.success .stat-value').text(data.TotalRevenue.toLocaleString());
+
+                // Cập nhật phân loại đơn hàng
+                $('.status-box.pending .status-number').text(data.PendingOrders);
+                $('.status-box.processing .status-number').text(data.ProcessingOrders);
+                $('.status-box.shipping .status-number').text(data.ShippingOrders);
+                $('.status-box.completed .status-number').text(data.CompletedOrders);
+                $('.status-box.cancelled .status-number').text(data.CancelledOrders);
+
+                // Cập nhật biểu đồ
+                updateChart([
+                    data.PendingOrders,
+                    data.ProcessingOrders,
+                    data.ShippingOrders,
+                    data.CompletedOrders,
+                    data.CancelledOrders
+                ]);
+            },
+            error: function() {
+                console.log('Không thể cập nhật dữ liệu dashboard');
+            }
+        });
+    }
+
+    // Function để cập nhật biểu đồ
+    function updateChart(newData) {
+        if (orderStatusChart) {
+            orderStatusChart.data.datasets[0].data = newData;
+            orderStatusChart.update('active');
+        }
+    }
+
+    // Khởi tạo biểu đồ lần đầu
+    function initChart() {
+        var ctx = document.getElementById("orderStatusChart").getContext('2d');
+        orderStatusChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Chờ xử lý', 'Đang xử lý', 'Đang giao', 'Hoàn thành', 'Đã hủy'],
+                datasets: [{
+                    data: [@Model.PendingOrders, @Model.ProcessingOrders, @Model.ShippingOrders, @Model.CompletedOrders, @Model.CancelledOrders],
+                    backgroundColor: [
+                        '#f6ad55',  // pending - warning
+                        '#4facfe',  // processing - info
+                        '#9f7aea',  // shipping - purple
+                        '#43e97b',  // completed - success
+                        '#fc8181'   // cancelled - danger
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }],
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true,
+                            font: {
+                                size: 12,
+                                weight: 600
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#2d3748',
+                        bodyColor: '#4a5568',
+                        borderColor: '#e2e8f0',
+                        borderWidth: 1,
+                        cornerRadius: 10,
+                        displayColors: true,
+                        titleFont: {
+                            size: 14,
+                            weight: 700
+                        },
+                        bodyFont: {
+                            size: 13,
+                            weight: 600
+                        }
+                    }
+                },
+                cutout: '60%',
+                animation: {
+                    animateRotate: true,
+                    duration: 1000 // Giảm thời gian animation khi update
+                }
+            },
+        });
+    }
+
+    // Animate numbers với hiệu ứng mượt mà
+    function animateNumber(element, targetValue) {
+        const currentValue = parseInt(element.textContent.replace(/,/g, '')) || 0;
+        const increment = (targetValue - currentValue) / 20;
+        let currentStep = 0;
+
+        const timer = setInterval(function() {
+            currentStep++;
+            const newValue = Math.round(currentValue + (increment * currentStep));
+
+            if (currentStep >= 20 || Math.abs(newValue - targetValue) <= Math.abs(increment)) {
+                element.textContent = targetValue.toLocaleString();
+                clearInterval(timer);
+            } else {
+                element.textContent = newValue.toLocaleString();
+            }
+        }, 50);
+    }
+
+    // Auto refresh mỗi 30 giây (thay vì 5 phút)
+    setInterval(function() {
+        updateDashboardData();
+    }, 30000);
+
+    // Cập nhật ngay khi có thao tác thành công
+    window.refreshDashboard = function() {
+        updateDashboardData();
+    };
+
+    // Khởi tạo khi trang load
+    document.addEventListener('DOMContentLoaded', function() {
+        initChart();
+
+        // Animate numbers on first load
+        const statValues = document.querySelectorAll('.stat-value');
+        statValues.forEach(function(element) {
+            const finalValue = parseInt(element.innerText.replace(/,/g, ''));
+            if (!isNaN(finalValue)) {
+                element.innerText = '0';
+                animateNumber(element, finalValue);
+            }
+        });
+    });
+
+    // Listen for storage events from other tabs/pages
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'orderStatusUpdate') {
+            // Cập nhật dashboard khi có thông báo từ trang khác
+            updateDashboardData();
+        }
+    });
+
+</script>

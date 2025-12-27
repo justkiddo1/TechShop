@@ -1,0 +1,20 @@
+﻿.position-relative {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #aaa;
+}
+
+    .password-toggle:hover {
+        color: #333;
+    }
+
+input[type="password"] {
+    padding-right: 40px;
+}

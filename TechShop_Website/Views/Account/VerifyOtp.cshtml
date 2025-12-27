@@ -1,0 +1,31 @@
+﻿@{
+    ViewBag.Title = "Verify OTP";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/User_Template/assets/css/VerifyButton.css" rel="stylesheet" />
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="card shadow p-4">
+                <h2 class="mb-3">Email Verification</h2>
+                <p class="mb-4">Please enter the OTP code sent to your email to verify your account.</p>
+
+                @using (Html.BeginForm("VerifyOtp", "Account", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true, "", new { @class = "text-danger mb-3" })
+
+                    <div class="form-group mb-3">
+                        <input type="text" name="otpInput" class="form-control text-center" placeholder="Enter OTP Code" required />
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <input type="submit" value="Verify" class="btn btn-primary w-100" />
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

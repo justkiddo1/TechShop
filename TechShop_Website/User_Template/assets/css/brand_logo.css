@@ -1,0 +1,107 @@
+﻿/* Brand Logo Carousel Styles */
+:root {
+    --brand-logo-width: 150px;
+    --brand-logo-height: 100px;
+    --brand-logo-mobile-width: 120px;
+    --brand-logo-mobile-height: 60px;
+    --brand-container-height: 120px;
+}
+
+.brand-logo-area {
+    background-color: #f8f9fa;
+    padding: 50px 0;
+}
+
+.brand-logo-carousel .swiper-slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--brand-container-height);
+}
+
+.single-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+    .single-brand a {
+        display: block;
+        width: var(--brand-logo-width);
+        height: var(--brand-logo-height);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+
+    .single-brand img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        filter: grayscale(100%);
+        transition: all 0.3s ease;
+    }
+
+    .single-brand:hover img {
+        filter: grayscale(0%);
+        transform: scale(1.05);
+    }
+
+/* Navigation arrows styling */
+.brand-logo-carousel .swiper-button-prev,
+.brand-logo-carousel .swiper-button-next {
+    color: #333;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+    .brand-logo-carousel .swiper-button-prev:after,
+    .brand-logo-carousel .swiper-button-next:after {
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    .brand-logo-carousel .swiper-button-prev:hover,
+    .brand-logo-carousel .swiper-button-next:hover {
+        background: rgba(255, 255, 255, 1);
+        transform: scale(1.1);
+    }
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .single-brand a {
+        width: var(--brand-logo-mobile-width);
+        height: var(--brand-logo-mobile-height);
+    }
+
+    .brand-logo-area {
+        padding: 30px 0;
+    }
+
+    .brand-logo-carousel .swiper-button-prev,
+    .brand-logo-carousel .swiper-button-next {
+        width: 35px;
+        height: 35px;
+        margin-top: -17px;
+    }
+}
+
+@media (max-width: 480px) {
+    .single-brand a {
+        width: 100px;
+        height: 50px;
+    }
+
+    .brand-logo-carousel .swiper-slide {
+        height: 80px;
+    }
+}

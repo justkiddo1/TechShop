@@ -1,0 +1,284 @@
+﻿@model TechShop_Website.Models.Entities.Coupon
+@{
+    ViewBag.Title = Model != null && Model.CouponId > 0 ? "Chỉnh sửa khuyến mãi" : "Tạo khuyến mãi mới";
+
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+}
+
+<link href="~/Admin_Template/CreateEditCoupon.css" rel="stylesheet"/>
+
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+</div>
+
+<div class="page-wrapper">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                @(Model != null && Model.CouponId > 0 ? "Chỉnh Sửa Khuyến Mãi" : "Tạo Khuyến Mãi Mới")
+            </h2>
+            <p class="text-muted mb-0">
+                @(Model != null && Model.CouponId > 0 ? "Cập nhật thông tin khuyến mãi" : "Tạo chương trình khuyến mãi, giảm giá mới")
+            </p>
+        </div>
+        <a href="@Url.Action("Index", "Coupon")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Quay Lại Danh Sách
+        </a>
+    </div>
+
+    <!-- Validation Summary -->
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="validation-summary-errors">
+            <h6>Vui lòng sửa các lỗi sau:</h6>
+            @Html.ValidationSummary(true)
+        </div>
+    }
+
+    <!-- Main Form -->
+    <div class="form-card">
+        <div class="form-header">
+            <h5>
+                <i class="fas fa-@(Model != null && Model.CouponId > 0 ? "edit" : "plus-circle") me-2"></i>
+                Thông Tin Khuyến Mãi
+            </h5>
+        </div>
+        <div class="form-body">
+            @using (Html.BeginForm("Save", "Coupon", FormMethod.Post, new { id = "couponForm", @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.CouponId)
+                @Html.HiddenFor(m => m.CreatedDate)
+                @Html.HiddenFor(m => m.UsedCount)
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="CouponCode">
+                            Mã Khuyến Mãi <span class="text-danger">*</span>
+                        </label>
+                        @Html.TextBoxFor(m => m.CouponCode, new
+                        {
+                            @class = "form-control",
+                            placeholder = "VD: TECHSALE2024",
+                            required = "required",
+                            maxlength = "50"
+                        })
+                        @Html.ValidationMessageFor(m => m.CouponCode, "", new { @class = "field-validation-error" })
+                        <small class="help-text">Mã khuyến mãi phải là duy nhất và dễ nhớ</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="DiscountType">
+                            Loại Giảm Giá <span class="text-danger">*</span>
+                        </label>
+                        @Html.DropDownListFor(m => m.DiscountType, new SelectList(new[] {
+                            new { Value = "", Text = "Chọn loại giảm giá" },
+                            new { Value = "1", Text = "Phần trăm (%)" },
+                            new { Value = "2", Text = "Số tiền cố định (VND)" }
+                        }, "Value", "Text", Model?.DiscountType), new { @class = "form-select", required = "required" })
+                        @Html.ValidationMessageFor(m => m.DiscountType, "", new { @class = "field-validation-error" })
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="DiscountValue">
+                            Giá Trị Giảm <span class="text-danger">*</span>
+                        </label>
+                        @Html.TextBoxFor(m => m.DiscountValue, new
+                        {
+                            @class = "form-control",
+                            type = "number",
+                            placeholder = "VD: 15 hoặc 50000",
+                            required = "required",
+                            min = "0.01",
+                            step = "0.01"
+                        })
+                        @Html.ValidationMessageFor(m => m.DiscountValue, "", new { @class = "field-validation-error" })
+                        <small class="help-text">Nhập số phần trăm (1-100) hoặc số tiền (VND)</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="MinimumOrderAmount">
+                            Đơn Hàng Tối Thiểu
+                        </label>
+                        @Html.TextBoxFor(m => m.MinimumOrderAmount, new
+                        {
+                            @class = "form-control",
+                            type = "number",
+                            placeholder = "VD: 500000",
+                            min = "0"
+                        })
+                        @Html.ValidationMessageFor(m => m.MinimumOrderAmount, "", new { @class = "field-validation-error" })
+                        <small class="help-text">Để trống nếu không có giới hạn</small>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="UsageLimit">
+                            Giới Hạn Sử Dụng
+                        </label>
+                        @Html.TextBoxFor(m => m.UsageLimit, new
+                        {
+                            @class = "form-control",
+                            type = "number",
+                            placeholder = "VD: 100",
+                            min = "1"
+                        })
+                        @Html.ValidationMessageFor(m => m.UsageLimit, "", new { @class = "field-validation-error" })
+                        <small class="help-text">Số lần tối đa có thể sử dụng mã này</small>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" for="ExpiryDate">
+                            Ngày Hết Hạn <span class="text-danger">*</span>
+                        </label>
+                        @Html.TextBoxFor(m => m.ExpiryDate, "{0:yyyy-MM-ddTHH:mm}", new
+                        {
+                            @class = "form-control",
+                            type = "datetime-local",
+                            required = "required"
+                        })
+                        @Html.ValidationMessageFor(m => m.ExpiryDate, "", new { @class = "field-validation-error" })
+                        <small class="help-text">Ngày và giờ khuyến mãi sẽ hết hiệu lực</small>
+                    </div>
+                </div>
+
+                if (Model != null && Model.CouponId > 0 && Model.UsedCount > 0)
+                {
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Thông tin sử dụng:</strong> Mã khuyến mãi này đã được sử dụng <strong>@Model.UsedCount</strong> lần.
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <div class="form-check">
+                            @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+                            <label class="form-check-label" for="IsActive">
+                                Kích hoạt khuyến mãi ngay lập tức
+                            </label>
+                        </div>
+                        <small class="help-text">Bỏ tích nếu muốn tạm dừng khuyến mãi</small>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3">
+                    <a href="@Url.Action("Index", "Coupon")" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Hủy
+                    </a>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">
+                        <i class="fas fa-save me-2"></i>
+                        @(Model != null && Model.CouponId > 0 ? "Cập Nhật" : "Tạo Mới")
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('#couponForm').on('submit', function(e) {
+                var form = this;
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    // Add validation classes
+                    $(form).addClass('was-validated');
+
+                    // Show first error
+                    var firstError = $(form).find('.form-control:invalid').first();
+                    if (firstError.length) {
+                        firstError.focus();
+                        showAlert('warning', 'Vui lòng điền đầy đủ thông tin bắt buộc!');
+                    }
+                    return false;
+                }
+
+                // Show loading
+                showLoading();
+            });
+
+            // Discount type change event
+            $('#DiscountType').on('change', function() {
+                var type = $(this).val();
+                var valueInput = $('#DiscountValue');
+                var helpText = valueInput.siblings('.help-text');
+
+                if (type == '1') {
+                    valueInput.attr('max', '100');
+                    helpText.text('Nhập số phần trăm từ 1 đến 100');
+                } else if (type == '2') {
+                    valueInput.removeAttr('max');
+                    helpText.text('Nhập số tiền giảm giá (VND)');
+                } else {
+                    valueInput.removeAttr('max');
+                    helpText.text('Nhập số phần trăm (1-100) hoặc số tiền (VND)');
+                }
+            });
+
+            // Set minimum date to today
+            var now = new Date();
+            var minDate = now.toISOString().slice(0, 16);
+            $('#ExpiryDate').attr('min', minDate);
+
+            @if (TempData["Success"] != null)
+            {
+                <text>
+                showAlert('success', '@TempData["Success"]');
+                </text>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <text>
+                showAlert('error', '@TempData["Error"]');
+                </text>
+            }
+        });
+
+        function showLoading() {
+            $('#loadingOverlay').css('display', 'flex');
+            $('#saveBtn').prop('disabled', true);
+        }
+
+        function hideLoading() {
+            $('#loadingOverlay').hide();
+            $('#saveBtn').prop('disabled', false);
+        }
+
+        function showAlert(type, message) {
+            var alertClass = type === 'success' ? 'alert-success' :
+                           type === 'warning' ? 'alert-warning' : 'alert-danger';
+
+            var alertHtml = '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                           '<i class="fas fa-' + (type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'times-circle') + ' me-2"></i>' +
+                           message +
+                           '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>' +
+                           '</div>';
+
+            // Remove existing alerts
+            $('.alert').remove();
+
+            // Add new alert
+            $('.page-wrapper').prepend(alertHtml);
+
+            // Auto hide after 5 seconds
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    </script>
+}
+

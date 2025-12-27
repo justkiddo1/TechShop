@@ -1,0 +1,480 @@
+﻿@model TechShop_Website.Models.ViewModels.StockAdjustmentViewModel
+@{
+    ViewBag.Title = "StockAdjustment";
+    Layout = "~/Views/Shared/_Layout2.cshtml";
+    var isLocked = ViewBag.LockProduct != null && (bool)ViewBag.LockProduct;
+    var product = ViewBag.Product as TechShop_Website.Models.Entities.Product;
+    var isUserLocked = ViewBag.LockUser != null && (bool)ViewBag.LockUser;
+    var currentUser = ViewBag.CurrentUser as TechShop_Website.Models.Entities.User;
+    var currentStock = ViewBag.CurrentStock != null ? (int)ViewBag.CurrentStock : 0;
+}
+
+<link href="~/Admin_Template/StockAdjustment_Style.css" rel="stylesheet" />
+
+<div class="stock-adjustment-page">
+    <div class="page-header">
+        <div class="header-content">
+            <h1 class="page-title">
+                <i class="fas fa-edit"></i>
+                Điều chỉnh Tồn kho
+            </h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">@Html.ActionLink("Product", "Index", "Product")</li>
+                    <li class="breadcrumb-item active">Điều chỉnh tồn kho</li>
+                </ol>
+            </nav>
+        </div>
+        <div class="header-actions">
+            @Html.ActionLink("Quay lại", "Index", "Product", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+
+    <div class="adjustment-container">
+        <div class="adjustment-form">
+            @using (Html.BeginForm("StockAdjustment", "Warehouse", new { area = "Admin" }, FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger">
+                        <h6>Có lỗi xảy ra:</h6>
+                        <ul>
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @* Hiển thị thông báo lỗi từ TempData *@
+                if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger">@TempData["Error"]</div>
+                }
+
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-box"></i>
+                        Thông tin sản phẩm
+                    </h3>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                @if (isLocked && product != null)
+                                {
+                                    <label class="form-label">Tên sản phẩm</label>
+                                    <p class="form-control-static locked-field">@product.ProductName</p>
+                                    @Html.HiddenFor(m => m.ProductId)
+                                }
+                                else
+                                {
+                                    <label class="form-label" for="productSelect">Sản phẩm *</label>
+                                    @Html.DropDownListFor(m => m.ProductId, ViewBag.Products as SelectList, "-- Chọn sản phẩm --", new { @class = "form-select", id = "productSelect", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.ProductId, "", new { @class = "text-danger" })
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="current-stock-display" id="currentStockDisplay" style="@(isLocked ? "" : "display: none;")">
+                                <label class="form-label">Tồn kho hiện tại</label>
+                                <div class="stock-info">
+                                    <span class="stock-number" id="currentStockNumber">@currentStock</span>
+                                    <span class="stock-unit">sản phẩm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-exchange-alt"></i>
+                        Chi tiết điều chỉnh
+                    </h3>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required">Loại điều chỉnh *</label>
+                                <div class="adjustment-type-selector">
+                                    <div class="type-option">
+                                        @Html.RadioButtonFor(m => m.AdjustmentType, "in", new { id = "typeIn", @class = "type-radio", required = "required" })
+                                        <label for="typeIn" class="type-label type-in">
+                                            <div class="type-icon">
+                                                <i class="fas fa-plus"></i>
+                                            </div>
+                                            <div class="type-content">
+                                                <div class="type-title">Nhập kho</div>
+                                                <div class="type-description">Tăng số lượng tồn kho</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                    <div class="type-option">
+                                        @Html.RadioButtonFor(m => m.AdjustmentType, "out", new { id = "typeOut", @class = "type-radio", required = "required" })
+                                        <label for="typeOut" class="type-label type-out">
+                                            <div class="type-icon">
+                                                <i class="fas fa-minus"></i>
+                                            </div>
+                                            <div class="type-content">
+                                                <div class="type-title">Xuất kho</div>
+                                                <div class="type-description">Giảm số lượng tồn kho</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.AdjustmentType, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label required">Số lượng *</label>
+                                <div class="quantity-input-group">
+                                    <button type="button" class="quantity-btn quantity-minus" onclick="adjustQuantity(-1)" id="minusBtn">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    @Html.TextBoxFor(m => m.Quantity, new
+                                    {
+                                        @class = "form-control quantity-input",
+                                        type = "number",
+                                        min = "1",
+                                        required = "required",
+                                        id = "quantityInput",
+                                        value = Model.Quantity > 0 ? Model.Quantity.ToString() : ""
+                                    })
+                                    <button type="button" class="quantity-btn quantity-plus" onclick="adjustQuantity(1)" id="plusBtn">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.Quantity, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                @Html.LabelFor(m => m.Location, new { @class = "form-label" })
+                                @Html.TextBoxFor(m => m.Location, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "Vị trí trong kho (VD: Kệ A1, Tầng 2...)"
+                                })
+                                @Html.ValidationMessageFor(m => m.Location, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Người thực hiện *</label>
+                                @if (isUserLocked && currentUser != null)
+                                {
+                                    <div class="locked-field-container">
+                                        <i class="fas fa-user"></i>
+                                        <span class="locked-field-text">@currentUser.UserName</span>
+                                        <span class="locked-badge">Đã khóa</span>
+                                    </div>
+                                    @Html.HiddenFor(m => m.UserId)
+                                }
+                                else
+                                {
+                                    @Html.DropDownListFor(m => m.UserId, ViewBag.Users as SelectList, "-- Chọn người thực hiện --", new { @class = "form-control", required = "required" })
+                                    @Html.ValidationMessageFor(m => m.UserId, "", new { @class = "text-danger" })
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Notes, new { @class = "form-label" })
+                        @Html.TextAreaFor(m => m.Notes, new
+                        {
+                            @class = "form-control",
+                            rows = "3",
+                            placeholder = "Ghi chú về lý do điều chỉnh (tùy chọn)..."
+                        })
+                        @Html.ValidationMessageFor(m => m.Notes, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-chart-line"></i>
+                        Dự kiến sau điều chỉnh
+                    </h3>
+
+                    <div class="projection-display" id="projectionDisplay" style="display: none;">
+                        <div class="projection-card">
+                            <div class="projection-icon">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                            <div class="projection-content">
+                                <div class="projection-title">Tồn kho dự kiến</div>
+                                <div class="projection-value">
+                                    <span id="projectedStock">0</span> sản phẩm
+                                </div>
+                                <div class="projection-change">
+                                    <span id="changeText">Không thay đổi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                        <i class="fas fa-save"></i>
+                        Cập nhật tồn kho
+                    </button>
+                    @Html.ActionLink("Hủy bỏ", "Index", "Product", null, new { @class = "btn btn-secondary btn-lg" })
+                </div>
+            }
+        </div>
+
+        <div class="activities-sidebar">
+            <div class="sidebar-card">
+                <h4 class="sidebar-title">
+                    <i class="fas fa-info-circle"></i>
+                    Hướng dẫn
+                </h4>
+                <div class="help-content">
+                    <div class="help-item">
+                        <i class="fas fa-arrow-up text-success"></i>
+                        <div>
+                            <strong>Nhập kho:</strong> Tăng số lượng tồn kho khi nhận hàng mới
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <i class="fas fa-arrow-down text-danger"></i>
+                        <div>
+                            <strong>Xuất kho:</strong> Giảm số lượng khi bán hàng hoặc hao hụt
+                        </div>
+                    </div>
+                    <div class="help-item">
+                        <i class="fas fa-exclamation-triangle text-warning"></i>
+                        <div>
+                            <strong>Lưu ý:</strong> Số lượng xuất không được vượt quá tồn kho hiện tại
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/Scripts/jquery-3.4.1.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Initialize
+    updateButtonStates();
+    updateProjection();
+
+    // Product selection handler (chỉ khi không lock)
+    var isLocked = @Json.Encode(isLocked).ToString().ToLower();
+    if (isLocked === 'false') {
+        $('#productSelect').change(function() {
+            const productId = $(this).val();
+            if (productId) {
+                loadCurrentStock(productId);
+            } else {
+                hideStockDisplay();
+                hideProjection();
+            }
+        });
+    }
+
+    // Quantity and type change handlers
+    $('#quantityInput, input[name="AdjustmentType"]').on('input change', function() {
+        updateProjection();
+        updateButtonStates();
+    });
+
+    // Form validation and submission
+    $('form').on('submit', function(e) {
+        console.log('Form submit triggered');
+
+        // Reset previous validation
+        $('.text-danger').hide();
+        $('.is-invalid').removeClass('is-invalid');
+
+        var isValid = true;
+        var errors = [];
+
+        // Validate product selection
+        if (isLocked === 'false') {
+            var productId = $('#productSelect').val();
+            if (!productId) {
+                errors.push('Vui lòng chọn sản phẩm');
+                $('#productSelect').addClass('is-invalid');
+                isValid = false;
+            }
+        }
+
+        // Validate adjustment type
+        var adjustmentType = $('input[name="AdjustmentType"]:checked').val();
+        if (!adjustmentType) {
+            errors.push('Vui lòng chọn loại điều chỉnh');
+            $('input[name="AdjustmentType"]').closest('.form-group').addClass('is-invalid');
+            isValid = false;
+        }
+
+        // Validate quantity
+        var quantity = parseInt($('#quantityInput').val());
+        var currentStock = parseInt($('#currentStockNumber').text()) || 0;
+
+        if (!quantity || quantity <= 0) {
+            errors.push('Số lượng phải lớn hơn 0');
+            $('#quantityInput').addClass('is-invalid');
+            isValid = false;
+        } else if (adjustmentType === 'out' && quantity > currentStock) {
+            errors.push('Số lượng xuất không được vượt quá tồn kho hiện tại (' + currentStock + ')');
+            $('#quantityInput').addClass('is-invalid');
+            isValid = false;
+        }
+
+        // Validate user
+        if (isLocked === 'false' || !$('#UserId').val()) {
+            var userId = $('#UserId').val();
+            if (!userId) {
+                errors.push('Vui lòng chọn người thực hiện');
+                $('#UserId').addClass('is-invalid');
+                isValid = false;
+            }
+        }
+
+        // Show errors if any
+        if (!isValid) {
+            e.preventDefault();
+            alert('Vui lòng kiểm tra lại:\n- ' + errors.join('\n- '));
+            console.log('Form validation failed:', errors);
+            return false;
+        }
+
+        // Show loading state
+        $('#submitBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Đang cập nhật...');
+
+        console.log('Form data:', {
+            ProductId: $('input[name="ProductId"]').val() || $('#productSelect').val(),
+            AdjustmentType: adjustmentType,
+            Quantity: quantity,
+            UserId: $('input[name="UserId"]').val() || $('#UserId').val(),
+            Location: $('#Location').val(),
+            Notes: $('#Notes').val()
+        });
+
+        return true;
+    });
+});
+
+function loadCurrentStock(productId) {
+    if (!productId) return;
+
+    $.get('@Url.Action("GetCurrentStock", "Warehouse", new { area = "Admin" })', { productId: productId })
+        .done(function(data) {
+            if (data && data.success) {
+                $('#currentStockNumber').text(data.currentStock || 0);
+                $('#currentStockDisplay').fadeIn();
+                updateProjection();
+                updateButtonStates();
+            } else {
+                console.error('Failed to load current stock:', data);
+                hideStockDisplay();
+            }
+        })
+        .fail(function(xhr, status, error) {
+            console.error('Error loading current stock:', error);
+            hideStockDisplay();
+        });
+}
+
+function updateProjection() {
+    const currentStock = parseInt($('#currentStockNumber').text()) || 0;
+    const quantity = parseInt($('#quantityInput').val()) || 0;
+    const adjustmentType = $('input[name="AdjustmentType"]:checked').val();
+
+    if (quantity > 0 && adjustmentType) {
+        let projectedStock = currentStock;
+        let changeText = '';
+        let isValid = true;
+
+        if (adjustmentType === 'in') {
+            projectedStock = currentStock + quantity;
+            changeText = `+${quantity} sản phẩm`;
+        } else {
+            projectedStock = Math.max(0, currentStock - quantity);
+            changeText = `-${quantity} sản phẩm`;
+
+            if (quantity > currentStock) {
+                changeText += ' (VƯỢT QUÁ TỒN KHO!)';
+                $('#projectedStock').addClass('text-danger');
+                $('#changeText').addClass('text-danger');
+                isValid = false;
+            } else {
+                $('#projectedStock').removeClass('text-danger');
+                $('#changeText').removeClass('text-danger');
+            }
+        }
+
+        $('#projectedStock').text(projectedStock);
+        $('#changeText').text(changeText);
+        $('#projectionDisplay').fadeIn();
+
+        // Enable/disable submit button based on validity
+        $('#submitBtn').prop('disabled', !isValid);
+    } else {
+        hideProjection();
+        $('#submitBtn').prop('disabled', false);
+    }
+}
+
+function updateButtonStates() {
+    const adjustmentType = $('input[name="AdjustmentType"]:checked').val();
+    const currentStock = parseInt($('#currentStockNumber').text()) || 0;
+    const quantity = parseInt($('#quantityInput').val()) || 1;
+
+    if (adjustmentType === 'in') {
+        $('#plusBtn').prop('disabled', false);
+        $('#minusBtn').prop('disabled', quantity <= 1);
+        $('#quantityInput').removeAttr('max');
+    } else if (adjustmentType === 'out') {
+        $('#minusBtn').prop('disabled', quantity <= 1);
+        $('#plusBtn').prop('disabled', quantity >= currentStock);
+        $('#quantityInput').attr('max', currentStock);
+    } else {
+        $('#plusBtn').prop('disabled', true);
+        $('#minusBtn').prop('disabled', true);
+    }
+}
+
+function adjustQuantity(delta) {
+    const input = document.getElementById('quantityInput');
+    if (!input) return;
+
+    const currentStock = parseInt($('#currentStockNumber').text()) || 0;
+    const adjustmentType = $('input[name="AdjustmentType"]:checked').val();
+    let value = parseInt(input.value) || 1;
+
+    value = value + delta;
+
+    if (adjustmentType === 'out') {
+        value = Math.max(1, Math.min(value, currentStock));
+    } else {
+        value = Math.max(1, value);
+    }
+
+    input.value = value;
+    $(input).trigger('input');
+}
+
+function hideStockDisplay() {
+    $('#currentStockDisplay').fadeOut();
+}
+
+function hideProjection() {
+    $('#projectionDisplay').fadeOut();
+    $('#projectedStock').removeClass('text-danger');
+    $('#changeText').removeClass('text-danger');
+}
+
+</script>
